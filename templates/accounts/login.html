@@ -18,7 +18,7 @@ body {
 /* LEFT */
 .left {
   position: relative;
-  background: #2C3E50;
+  background: #16294A;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -30,9 +30,9 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 0% 100%, rgba(13,27,62,0.18) 0%, transparent 55%),
-    radial-gradient(ellipse at 100% 0%, rgba(13,27,62,0.35) 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 50%, rgba(13,27,62,0.8) 0%, transparent 80%);
+    radial-gradient(ellipse at 0% 100%, rgba(14,27,51,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 100% 0%, rgba(14,27,51,0.35) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 50%, rgba(14,27,51,0.8) 0%, transparent 80%);
 }
 .noise {
   position: absolute;
@@ -45,7 +45,7 @@ body {
   position: absolute;
   width: 500px; height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(13,27,62,0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(14,27,51,0.08) 0%, transparent 70%);
   bottom: -100px; left: -100px;
   animation: glow 8s ease-in-out infinite;
 }
@@ -58,10 +58,10 @@ body {
 .logo { display: flex; align-items: center; gap: 12px; }
 .logo-icon {
   width: 42px; height: 42px;
-  background: linear-gradient(135deg, #1A365D 0%, #C5A059 100%);
+  background: linear-gradient(135deg, #16294A 0%, #C9A16B 100%);
   border-radius: 11px;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 16px rgba(13,27,62,0.3);
+  box-shadow: 0 4px 16px rgba(14,27,51,0.3);
 }
 .logo-icon i { color: #5C1A1A; font-size: 1rem; }
 .logo-name { font-family: 'Playfair Display', serif; color: white; font-weight: 700; font-size: 1rem; display: block; letter-spacing: 0.01em; }
@@ -72,14 +72,14 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid rgba(13,27,62,0.2);
+  border: 1px solid rgba(255,255,255,0.45);
   border-radius: 99px;
   padding: 5px 14px 5px 10px;
   margin-bottom: 28px;
 }
-.tag-dot { width: 6px; height: 6px; border-radius: 50%; background: #1A365D; animation: blink 2s infinite; }
+.tag-dot { width: 6px; height: 6px; border-radius: 50%; background: #C9A16B; animation: blink 2s infinite; }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-.tag-text { font-size: 0.7rem; color: rgba(13,27,62,0.8); letter-spacing: 0.06em; }
+.tag-text { font-size: 0.7rem; color: rgba(255,255,255,0.92); letter-spacing: 0.06em; }
 .headline {
   font-family: Playfair Display, serif;
   font-size: 3.2rem;
@@ -89,9 +89,9 @@ body {
   margin-bottom: 24px;
   letter-spacing: -0.01em;
 }
-.headline em { color: #1A365D; font-style: normal; display: block; }
+.headline em { color: #C9A16B; font-style: normal; display: block; }
 .desc {
-  color: rgba(255,255,255,0.38);
+  color: rgba(255,255,255,0.85);
   font-size: 0.9rem;
   line-height: 1.75;
   max-width: 360px;
@@ -101,11 +101,11 @@ body {
 .left-bottom { position: relative; z-index: 2; }
 .bottom-line {
   width: 40px; height: 2px;
-  background: linear-gradient(to right, #1A365D, transparent);
+  background: linear-gradient(to right, #C9A16B, transparent);
   border-radius: 99px;
   margin-bottom: 14px;
 }
-.copyright { font-size: 0.68rem; color: rgba(255,255,255,0.18); letter-spacing: 0.04em; }
+.copyright { font-size: 0.68rem; color: rgba(255,255,255,0.7); letter-spacing: 0.04em; }
 
 /* Decorative lines */
 .deco-lines {
@@ -119,7 +119,7 @@ body {
   position: absolute;
   width: 1px;
   height: 100%;
-  background: linear-gradient(to bottom, transparent, #1A365D, transparent);
+  background: linear-gradient(to bottom, transparent, #16294A, transparent);
 }
 .dl1 { right: 40px; }
 .dl2 { right: 90px; opacity: 0.5; }
@@ -150,14 +150,14 @@ body {
   gap: 10px;
   margin-bottom: 24px;
 }
-.eyebrow-dash { width: 28px; height: 1.5px; background: #1A365D; }
-.eyebrow-label { font-size: 0.68rem; font-weight: 600; color: #1A365D; letter-spacing: 0.14em; text-transform: uppercase; }
+.eyebrow-dash { width: 28px; height: 1.5px; background: #16294A; }
+.eyebrow-label { font-size: 0.68rem; font-weight: 600; color: #16294A; letter-spacing: 0.14em; text-transform: uppercase; }
 
 .form-title {
   font-family: Playfair Display, serif;
   font-size: 2.4rem;
   font-weight: 700;
-  color: #1A365D;
+  color: #16294A;
   line-height: 1.15;
   margin-bottom: 6px;
   letter-spacing: -0.01em;
@@ -187,15 +187,15 @@ body {
   border: 1.5px solid #E8E4DC;
   border-radius: 10px;
   font-size: 0.9rem;
-  color: #1A365D;
+  color: #16294A;
   font-family: Inter, sans-serif;
   outline: none;
   transition: all 0.2s;
   box-shadow: 0 1px 4px rgba(0,0,0,0.04);
 }
 .field-inner input:focus {
-  border-color: #1A365D;
-  box-shadow: 0 0 0 3px rgba(13,27,62,0.12), 0 1px 4px rgba(0,0,0,0.04);
+  border-color: #16294A;
+  box-shadow: 0 0 0 3px rgba(14,27,51,0.12), 0 1px 4px rgba(0,0,0,0.04);
 }
 .field-inner input::placeholder { color: #C8C4BC; font-weight: 300; }
 .f-icon {
@@ -208,7 +208,7 @@ body {
   pointer-events: none;
   transition: color 0.2s;
 }
-.field-inner input:focus ~ .f-icon { color: #1A365D; }
+.field-inner input:focus ~ .f-icon { color: #16294A; }
 .pw-btn {
   position: absolute;
   right: 14px;
@@ -222,7 +222,7 @@ body {
   padding: 4px;
   transition: color 0.2s;
 }
-.pw-btn:hover { color: #1A365D; }
+.pw-btn:hover { color: #16294A; }
 
 .error-alert {
   background: #FFF5F5;
@@ -241,7 +241,7 @@ body {
 .btn-submit {
   width: 100%;
   padding: 15px 20px;
-  background: #1A365D;
+  background: #16294A;
   color: white;
   border: none;
   border-radius: 10px;
@@ -258,9 +258,9 @@ body {
   letter-spacing: 0.02em;
 }
 .btn-submit:hover {
-  background: #162444;
+  background: #0E1B33;
   transform: translateY(-1px);
-  box-shadow: 0 8px 28px rgba(13,27,62,0.22);
+  box-shadow: 0 8px 28px rgba(14,27,51,0.22);
 }
 .btn-submit .btn-arrow {
   width: 28px; height: 28px;
@@ -270,7 +270,7 @@ body {
   font-size: 0.75rem;
   transition: background 0.2s;
 }
-.btn-submit:hover .btn-arrow { background: rgba(13,27,62,0.25); }
+.btn-submit:hover .btn-arrow { background: rgba(14,27,51,0.25); }
 
 .form-footer {
   margin-top: 36px;
@@ -311,7 +311,7 @@ body {
 
   <div class="left-top">
     <div class="logo">
-      <img src="/static/firm_logo.svg" alt="Paul and Ngei Advocates" style="height:60px;object-fit:contain;object-position:left;">
+      <img src="/static/pn_logo.png" alt="Paul and Ngei Advocates" style="height:72px;object-fit:contain;object-position:left;background:#FFFFFF;padding:8px 12px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.15);">
     </div>
   </div>
 
@@ -372,7 +372,7 @@ body {
         </div>
       </div>
       <div style="text-align:right;margin-bottom:4px;">
-        <a href="/accounts/password-reset/" style="font-size:0.78rem;color:#1A365D;text-decoration:none;">Forgot password?</a>
+        <a href="/accounts/password-reset/" style="font-size:0.78rem;color:#16294A;text-decoration:none;">Forgot password?</a>
       </div>
       <button type="submit" class="btn-submit">
         Sign In
@@ -383,7 +383,7 @@ body {
     <div class="form-footer">
       <span class="footer-note">Paul and Ngei CaseFiles v1.0</span>
       <div class="secure-pill">
-        <i class="fas fa-lock" style="font-size:0.65rem;color:#1A365D;"></i>
+        <i class="fas fa-lock" style="font-size:0.65rem;color:#16294A;"></i>
         SSL Encrypted
       </div>
     </div>

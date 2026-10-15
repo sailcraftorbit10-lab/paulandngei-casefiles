@@ -6,7 +6,7 @@
 .stat-card-new:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);}
 .icon-box{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
 .chart-card{background:var(--card-bg);border-radius:16px;padding:24px;border:1px solid var(--border);height:100%;}
-.welcome-banner{background:linear-gradient(135deg,#1A365D 0%,#2a4a7f 50%,#1A365D 100%);border-radius:20px;padding:28px 32px;color:white;margin-bottom:28px;position:relative;overflow:hidden;}
+.welcome-banner{background:linear-gradient(135deg,#16294A 0%,#2A3D60 50%,#16294A 100%);border-radius:20px;padding:28px 32px;color:white;margin-bottom:28px;position:relative;overflow:hidden;}
 .progress-slim{height:6px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:8px;}
 .progress-slim-fill{height:100%;border-radius:99px;}
 .quick-action{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;text-decoration:none;color:var(--text-primary);transition:all 0.2s;display:block;}
@@ -24,7 +24,7 @@
     <div class="col-md-4 text-md-end mt-3 mt-md-0">
       <div style="color:rgba(255,255,255,0.4);font-size:0.75rem;margin-bottom:4px;">Today</div>
       <div style="color:white;font-size:1.1rem;font-weight:600;" id="live-date"></div>
-      <div style="color:#C5A059;font-size:1.5rem;font-weight:700;" id="live-time"></div>
+      <div style="color:#C9A16B;font-size:1.5rem;font-weight:700;" id="live-time"></div>
     </div>
   </div>
 </div>
@@ -34,12 +34,12 @@
   <div class="col-xl col-md-4 col-6">
     <div class="stat-card-new">
       <div class="d-flex justify-content-between align-items-start mb-3">
-        <div class="icon-box" style="background:#EEF4FF;"><i class="fas fa-folder" style="color:#1B2A4A;"></i></div>
+        <div class="icon-box" style="background:#EEF4FF;"><i class="fas fa-folder" style="color:#16294A;"></i></div>
         <span style="font-size:0.75rem;color:var(--text-muted);">All</span>
       </div>
       <div style="font-size:2rem;font-weight:800;color:var(--text-primary);line-height:1;">{{ total_projects }}</div>
       <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Total Projects</div>
-      <div class="progress-slim"><div class="progress-slim-fill" style="width:100%;background:#1B2A4A;"></div></div>
+      <div class="progress-slim"><div class="progress-slim-fill" style="width:100%;background:#16294A;"></div></div>
     </div>
   </div>
   <div class="col-xl col-md-4 col-6">
@@ -79,12 +79,12 @@
   <div class="col-xl col-md-4 col-6">
     <div class="stat-card-new">
       <div class="d-flex justify-content-between align-items-start mb-3">
-        <div class="icon-box" style="background:#FEF9EE;"><i class="fas fa-users" style="color:#1A365D;"></i></div>
-        <span style="font-size:0.75rem;color:#1A365D;background:#FEF9EE;padding:2px 8px;border-radius:99px;">Total</span>
+        <div class="icon-box" style="background:#FEF9EE;"><i class="fas fa-users" style="color:#16294A;"></i></div>
+        <span style="font-size:0.75rem;color:#16294A;background:#FEF9EE;padding:2px 8px;border-radius:99px;">Total</span>
       </div>
-      <div style="font-size:2rem;font-weight:800;color:#1A365D;line-height:1;">{{ total_clients }}</div>
+      <div style="font-size:2rem;font-weight:800;color:#16294A;line-height:1;">{{ total_clients }}</div>
       <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Clients</div>
-      <div class="progress-slim"><div class="progress-slim-fill" style="width:100%;background:#1A365D;"></div></div>
+      <div class="progress-slim"><div class="progress-slim-fill" style="width:100%;background:#16294A;"></div></div>
     </div>
   </div>
   {% endif %}
@@ -95,26 +95,26 @@
   {% if role == "admin" or role == "partner" or role == "advocate" %}
   <div class="col-6 col-md-3">
     <a href="/cases/create/" class="quick-action">
-      <i class="fas fa-plus-circle fa-lg mb-2" style="color:#1A365D;display:block;"></i>
+      <i class="fas fa-plus-circle fa-lg mb-2" style="color:#16294A;display:block;"></i>
       <div style="font-size:0.82rem;font-weight:600;">New Case</div>
     </a>
   </div>
   {% endif %}
   <div class="col-6 col-md-3">
     <a href="/cases/" class="quick-action">
-      <i class="fas fa-folder-open fa-lg mb-2" style="color:#1A365D;display:block;"></i>
+      <i class="fas fa-folder-open fa-lg mb-2" style="color:#16294A;display:block;"></i>
       <div style="font-size:0.82rem;font-weight:600;">All Cases</div>
     </a>
   </div>
   <div class="col-6 col-md-3">
     <a href="/clients/" class="quick-action">
-      <i class="fas fa-users fa-lg mb-2" style="color:#1A365D;display:block;"></i>
+      <i class="fas fa-users fa-lg mb-2" style="color:#16294A;display:block;"></i>
       <div style="font-size:0.82rem;font-weight:600;">Clients</div>
     </a>
   </div>
   <div class="col-6 col-md-3">
     <a href="/calendar/" class="quick-action">
-      <i class="fas fa-calendar-alt fa-lg mb-2" style="color:#1A365D;display:block;"></i>
+      <i class="fas fa-calendar-alt fa-lg mb-2" style="color:#16294A;display:block;"></i>
       <div style="font-size:0.82rem;font-weight:600;">Calendar</div>
     </a>
   </div>
@@ -194,14 +194,14 @@
     <div class="chart-card">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h6 class="fw-bold mb-0" style="color:var(--text-primary);">Recent Cases</h6>
-        <a href="/cases/" class="btn btn-sm" style="background:#1A365D;color:white;border-radius:8px;font-size:0.8rem;padding:6px 14px;">View All</a>
+        <a href="/cases/" class="btn btn-sm" style="background:#16294A;color:white;border-radius:8px;font-size:0.8rem;padding:6px 14px;">View All</a>
       </div>
       <table class="table mb-0">
         <thead><tr><th>Case</th><th>Title</th><th>Category</th><th>Status</th></tr></thead>
         <tbody>
           {% for case in recent_cases %}
           <tr style="cursor:pointer;" onclick="window.location='/cases/{{ case.pk }}/'">
-            <td><span style="font-weight:700;color:#1B2A4A;font-size:0.85rem;">{{ case.case_number }}</span></td>
+            <td><span style="font-weight:700;color:#16294A;font-size:0.85rem;">{{ case.case_number }}</span></td>
             <td style="font-size:0.85rem;">{{ case.title|truncatechars:22 }}</td>
             <td style="font-size:0.82rem;color:var(--text-muted);">{{ case.get_category_display }}</td>
             <td>
@@ -229,7 +229,7 @@
       {% for matter in week_matters %}
       <div class="d-flex align-items-center justify-content-between p-2 mb-2" style="background:var(--bg);border-radius:8px;{% if matter.is_past %}opacity:0.45;{% endif %}">
         <div>
-          <a href="{{ matter.url }}" style="color:{% if matter.is_past %}var(--text-muted){% else %}#1B2A4A{% endif %};text-decoration:{% if matter.is_past %}line-through{% else %}none{% endif %};font-weight:600;font-size:0.82rem;">{{ matter.label }}</a>
+          <a href="{{ matter.url }}" style="color:{% if matter.is_past %}var(--text-muted){% else %}#16294A{% endif %};text-decoration:{% if matter.is_past %}line-through{% else %}none{% endif %};font-weight:600;font-size:0.82rem;">{{ matter.label }}</a>
           <div style="font-size:0.72rem;color:var(--text-muted);">{{ matter.subtitle|truncatechars:20 }}</div>
         </div>
         <div style="text-align:right;">
@@ -335,7 +335,7 @@ window.addEventListener('load', function() {
             parseInt("{{ employment_cases }}") || 0,
             parseInt("{{ constitutional_cases }}") || 0
           ],
-          backgroundColor: ['#1A365D', '#4A6082', '#065F46', '#C5A059', '#92400E', '#991B1B', '#6B7280', '#1B2A4A'],
+          backgroundColor: ['#16294A', '#4A6082', '#065F46', '#C9A16B', '#92400E', '#991B1B', '#6B7280', '#16294A'],
           borderRadius: 8,
           borderSkipped: false
         }]
