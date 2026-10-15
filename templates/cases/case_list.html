@@ -1,0 +1,173 @@
+﻿{% extends "base.html" %}
+{% block page_title %}Litigation Projects{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h5 class="fw-bold mb-0" style="color:var(--text-primary);">Litigation Projects</h5>
+    <p class="text-muted small mb-0">Manage and track all litigation projects</p>
+  </div>
+  <button onclick="printCaseList()" class="btn btn-sm" style="background:#F3F4F6;color:#374151;border:1px solid #E8ECF2;">
+    <i class="fas fa-print me-1"></i>Print List
+  </button>
+</div>
+
+<div id="print-case-list" style="display:none;">
+  <h1 style="font-size:1.3rem;">Litigation Projects - {{ request.GET.status|default:"open"|title }}</h1>
+  <table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+    <thead><tr>
+      <th>Case No.</th><th>Title</th><th>Client</th><th>Court</th><th>Judiciary No.</th><th>Dept</th><th>Upcoming Activity</th><th>Advocate</th>
+    </tr></thead>
+    <tbody>
+      {% for case in all_cases_for_print %}
+      <tr>
+        <td>{{ case.case_number }}</td>
+        <td>{{ case.title }}</td>
+        <td>{% if case.client %}{{ case.client.get_full_name }}{% else %}-{% endif %}</td>
+        <td>{% if case.court_rank == "other" %}{{ case.court_rank_other|default:"-" }}{% elif case.court_rank %}{{ case.get_court_rank_display }}{% else %}-{% endif %}</td>
+        <td>{{ case.judiciary_case_number|default:"-" }}</td>
+        <td>{{ case.get_department_display }}</td>
+        <td>{% if case.upcoming_activity_date %}{{ case.upcoming_activity_date|date:"d M Y" }}{% else %}-{% endif %}</td>
+        <td>{% if case.advocate %}{{ case.advocate.get_full_name|default:case.advocate.username }}{% else %}-{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+function printCaseList() {
+  var content = document.getElementById('print-case-list').innerHTML;
+  var win = window.open('', '_blank');
+  win.document.write('<html><head><title>Litigation Projects</title>');
+  win.document.write('<style>body{font-family:Arial,sans-serif;padding:20px;} table{width:100%;} th,td{border:1px solid #ccc;padding:6px;text-align:left;}</style>');
+  win.document.write('</head><body>' + content + '</body></html>');
+  win.document.close();
+  win.print();
+}
+</script>
+
+<!-- Status Tabs -->
+<ul class="nav nav-tabs mb-4" style="border-bottom:2px solid var(--border);">
+  <li class="nav-item">
+    <a class="nav-link {% if not request.GET.status or request.GET.status == 'open' %}active{% endif %}"
+      href="?status=open" style="font-size:0.85rem;font-weight:500;border:none;padding:10px 20px;">
+      <i class="fas fa-folder-open me-1"></i>Open
+      <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ open_count }}</span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if request.GET.status == 'closed' %}active{% endif %}"
+      href="?status=closed" style="font-size:0.85rem;font-weight:500;border:none;padding:10px 20px;">
+      <i class="fas fa-folder me-1"></i>Closed
+      <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ closed_count }}</span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if request.GET.status == 'execution' %}active{% endif %}"
+      href="?status=execution" style="font-size:0.85rem;font-weight:500;border:none;padding:10px 20px;">
+      <i class="fas fa-gavel me-1"></i>Execution
+      <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ execution_count }}</span>
+    </a>
+  </li>
+</ul>
+
+<!-- New Case button only on Open tab -->
+{% if can_create and request.GET.status != 'closed' and request.GET.status != 'execution' %}
+<div class="d-flex justify-content-end mb-3">
+  <a href="/cases/create/" class="btn btn-primary">
+    <i class="fas fa-plus me-2"></i>New Case
+  </a>
+</div>
+{% endif %}
+
+<!-- Color Key -->
+<div class="card p-3 mb-3">
+  <div class="d-flex align-items-center gap-4 flex-wrap">
+    <span style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Key:</span>
+    <div class="d-flex align-items-center gap-2"><span style="width:14px;height:14px;border-radius:3px;background:#FFF3CC;border:1px solid #FFC000;display:inline-block;"></span><span style="font-size:0.78rem;">Open</span></div>
+    <div class="d-flex align-items-center gap-2"><span style="width:14px;height:14px;border-radius:3px;background:#E8F5D0;border:1px solid #92D050;display:inline-block;"></span><span style="font-size:0.78rem;">Closed</span></div>
+    <div class="d-flex align-items-center gap-2"><span style="width:14px;height:14px;border-radius:3px;background:#EEF4FF;border:1px solid #93C5FD;display:inline-block;"></span><span style="font-size:0.78rem;">Execution</span></div>
+    <div class="d-flex align-items-center gap-2"><i class="fas fa-exclamation-triangle" style="color:#FF0000;font-size:0.75rem;"></i><span style="font-size:0.78rem;">Urgent</span></div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <input type="hidden" name="status" value="{{ request.GET.status|default:'open' }}">
+    <div class="col-md-4"><label class="form-label">Search</label><input type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Case number, title, or client name..." id="live-search-input"></div>
+    <div class="col-md-3"><label class="form-label">Department</label><select name="department" class="form-select"><option value="">All</option><option value="legal">Legal</option><option value="corp_fin">Corp Finance</option></select></div>
+    <div class="col-md-2"><label class="form-label">Priority</label><select name="priority" class="form-select"><option value="">All</option><option value="urgent">Urgent</option><option value="high">High</option></select></div>
+    <div class="col-md-1"><button type="submit" class="btn btn-primary w-100">Go</button></div>
+  </form>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr>
+        <th style="width:24px;"></th>
+        <th>Case No.</th>
+        <th>Title</th>
+        <th>Client</th>
+        <th>Court</th>
+        <th>Judiciary No.</th>
+        <th>Dept</th>
+        <th>Upcoming Activity</th>
+        <th>Advocate</th>
+      </tr></thead>
+      <tbody>
+        {% for case in cases %}
+        <tr onclick="window.location='/cases/{{ case.pk }}/'" style="cursor:pointer;
+          {% if case.status == 'open' %}background:rgba(255,243,204,0.4);
+          {% elif case.status == 'closed' %}background:rgba(232,245,208,0.4);
+          {% elif case.status == 'execution' %}background:rgba(219,234,254,0.4);
+          {% endif %}">
+          <td style="padding:12px 8px;">{% if case.priority == 'urgent' %}<i class="fas fa-exclamation-triangle" style="color:#FF0000;font-size:0.8rem;"></i>{% elif case.priority == 'high' %}<span style="width:8px;height:8px;border-radius:50%;background:#FFC000;display:inline-block;"></span>{% endif %}</td>
+          <td><span style="font-weight:700;color:var(--navy);font-size:0.85rem;">{{ case.case_number }}</span></td>
+          <td style="font-size:0.85rem;">{{ case.title|truncatechars:25 }}</td>
+          <td style="font-size:0.82rem;color:var(--text-secondary);">{% if case.client %}{{ case.client.get_full_name }}{% else %}-{% endif %}</td>
+          <td style="font-size:0.82rem;color:var(--text-secondary);">{% if case.court_rank == "other" %}{{ case.court_rank_other|default:"-"|truncatechars:12 }}{% elif case.court_rank %}{{ case.get_court_rank_display|truncatechars:12 }}{% else %}-{% endif %}</td>
+          <td style="font-size:0.82rem;font-weight:600;color:var(--navy);">{{ case.judiciary_case_number|default:"-" }}</td>
+          <td>{% if case.department == "legal" %}<span style="font-size:0.7rem;padding:2px 7px;border-radius:6px;background:#EEF4FF;color:#1E40AF;">Legal</span>{% elif case.department == "corp_fin" %}<span style="font-size:0.7rem;padding:2px 7px;border-radius:6px;background:#FEF9EE;color:#92400E;">Corp Fin</span>{% else %}<span style="font-size:0.7rem;padding:2px 7px;border-radius:6px;background:#F3F4F6;color:#374151;">Both</span>{% endif %}</td>
+          <td style="font-size:0.82rem;">{% if case.upcoming_activity %}<div style="font-size:0.72rem;color:var(--text-muted);">{% if case.upcoming_activity == "other" %}{{ case.upcoming_activity_other }}{% else %}{{ case.get_upcoming_activity_display }}{% endif %}</div>{% if case.upcoming_activity_date %}<span style="color:#CC0000;font-weight:600;font-size:0.8rem;">{{ case.upcoming_activity_date|date:"d M Y" }}</span>{% endif %}{% else %}-{% endif %}</td>
+          <td style="font-size:0.82rem;color:var(--text-secondary);">{% if case.advocate %}{{ case.advocate.get_full_name|default:case.advocate.username }}{% else %}-{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="text-center py-5 text-muted">
+          <i class="fas fa-folder-open fa-3x mb-3 d-block opacity-25"></i>
+          No {% if request.GET.status %}{{ request.GET.status }}{% else %}open{% endif %} cases found
+          {% if can_create and request.GET.status != 'closed' and request.GET.status != 'execution' %}
+          <br><a href="/cases/create/" class="btn btn-primary btn-sm mt-2">Create First Case</a>
+          {% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if cases.has_other_pages %}
+  <div class="d-flex justify-content-center p-3">
+    <nav><ul class="pagination pagination-sm mb-0">
+      {% if cases.has_previous %}<li class="page-item"><a class="page-link" href="?status={{ status }}&page={{ cases.previous_page_number }}">Previous</a></li>{% endif %}
+      <li class="page-item active"><a class="page-link" href="#">{{ cases.number }} of {{ cases.paginator.num_pages }}</a></li>
+      {% if cases.has_next %}<li class="page-item"><a class="page-link" href="?status={{ status }}&page={{ cases.next_page_number }}">Next</a></li>{% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+<script>
+(function() {
+  var input = document.getElementById('live-search-input');
+  if (!input) return;
+  var timer;
+  input.addEventListener('input', function() {
+    clearTimeout(timer);
+    timer = setTimeout(function() {
+      input.form.submit();
+    }, 600);
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block page_title %}Audit Log{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h5 class="fw-bold mb-0">Audit Log</h5>
+    <p class="text-muted small mb-0">Full history of all system actions</p>
+  </div>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Action</th>
+          <th>Model</th>
+          <th>Record ID</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td style="font-size:0.85rem;font-weight:500;">{{ log.user.get_full_name|default:log.user.username }}</td>
+          <td style="font-size:0.85rem;">{{ log.action }}</td>
+          <td><span style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:0.72rem;">{{ log.model_name }}</span></td>
+          <td style="font-size:0.82rem;color:var(--text-muted);">#{{ log.object_id }}</td>
+          <td style="font-size:0.82rem;color:var(--text-muted);">{{ log.timestamp|date:"d M Y, H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">No audit logs yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if logs.has_other_pages %}
+  <div class="d-flex justify-content-center p-3">
+    <nav><ul class="pagination pagination-sm mb-0">
+      {% if logs.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ logs.previous_page_number }}">Previous</a></li>{% endif %}
+      <li class="page-item active"><a class="page-link" href="#">{{ logs.number }} of {{ logs.paginator.num_pages }}</a></li>
+      {% if logs.has_next %}<li class="page-item"><a class="page-link" href="?page={{ logs.next_page_number }}">Next</a></li>{% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

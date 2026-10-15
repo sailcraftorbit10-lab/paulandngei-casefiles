@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block page_title %}Clients{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h5 class="fw-bold mb-0" style="color:var(--text-primary);">Clients</h5>
+    <p class="text-muted small mb-0">Manage all client records</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button onclick="printClientList()" class="btn btn-sm" style="background:#F3F4F6;color:#374151;border:1px solid #E8ECF2;">
+      <i class="fas fa-print me-1"></i>Print List
+    </button>
+    {% if can_create %}
+    <a href="/clients/create/" class="btn btn-primary">
+      <i class="fas fa-plus me-2"></i>New Client
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div id="print-client-list" style="display:none;">
+  <h1 style="font-size:1.3rem;">Clients</h1>
+  <table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+    <thead><tr>
+      <th>Name</th><th>Email</th><th>Phone</th><th>Cases</th><th>Status</th><th>Added</th>
+    </tr></thead>
+    <tbody>
+      {% for client in all_clients_for_print %}
+      <tr>
+        <td>{{ client.get_full_name }}</td>
+        <td>{{ client.email|default:"-" }}</td>
+        <td>{{ client.phone|default:"-" }}</td>
+        <td>{{ client.cases.count }}</td>
+        <td>{% if client.is_active %}Active{% else %}Inactive{% endif %}</td>
+        <td>{{ client.created_at|date:"d M Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+function printClientList() {
+  var content = document.getElementById('print-client-list').innerHTML;
+  var win = window.open('', '_blank');
+  win.document.write('<html><head><title>Clients</title>');
+  win.document.write('<style>body{font-family:Arial,sans-serif;padding:20px;} table{width:100%;} th,td{border:1px solid #ccc;padding:6px;text-align:left;}</style>');
+  win.document.write('</head><body>' + content + '</body></html>');
+  win.document.close();
+  win.print();
+}
+</script>
+
+<!-- Search -->
+<div class="card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-8">
+      <label class="form-label">Search</label>
+      <input type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Name, email or phone...">
+    </div>
+    <div class="col-md-4">
+      <button type="submit" class="btn btn-primary w-100">Search</button>
+    </div>
+  </form>
+</div>
+
+<!-- Clients Table -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Cases</th>
+          <th>Status</th>
+          <th>Added</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for client in clients %}
+        <tr onclick="window.location='/clients/{{ client.pk }}/'">
+          <td>
+            <div style="font-weight:600;color:var(--text-primary);font-size:0.875rem;">{{ client.get_full_name }}</div>
+            {% if client.id_number %}<div style="font-size:0.72rem;color:var(--text-muted);">ID: {{ client.id_number }}</div>{% endif %}
+          </td>
+          <td style="font-size:0.85rem;color:var(--text-secondary);">{{ client.email }}</td>
+          <td style="font-size:0.85rem;color:var(--text-secondary);">{{ client.phone }}</td>
+          <td>
+            <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-size:0.75rem;font-weight:600;color:var(--text-primary);">
+              {{ client.cases.count }}
+            </span>
+          </td>
+          <td>
+            {% if client.is_active %}
+            <span class="badge badge-won" style="font-size:0.72rem;padding:4px 10px;border-radius:99px;">Active</span>
+            {% else %}
+            <span class="badge badge-lost" style="font-size:0.72rem;padding:4px 10px;border-radius:99px;">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="font-size:0.82rem;color:var(--text-muted);">{{ client.created_at|date:"d M Y" }}</td>
+          <td>
+            <a href="/clients/{{ client.pk }}/edit/" class="btn btn-sm btn-outline-secondary" onclick="event.stopPropagation()">Edit</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-5 text-muted">
+            <i class="fas fa-users fa-3x mb-3 d-block opacity-25"></i>
+            No clients found
+            {% if can_create %}
+            <br><a href="/clients/create/" class="btn btn-primary btn-sm mt-2">Add First Client</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if clients.has_other_pages %}
+  <div class="d-flex justify-content-center p-3">
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if clients.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ clients.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item active"><a class="page-link" href="#">{{ clients.number }} of {{ clients.paginator.num_pages }}</a></li>
+        {% if clients.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ clients.next_page_number }}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

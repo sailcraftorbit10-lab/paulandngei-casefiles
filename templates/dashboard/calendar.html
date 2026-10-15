@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block page_title %}Calendar{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h5 class="fw-bold mb-0" style="color:var(--text-primary);">Calendar</h5>
+    <p class="text-muted small mb-0">All upcoming activities, deadlines and meetings</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button onclick="changeMonth(-1)" class="btn btn-outline-secondary btn-sm"><i class="fas fa-chevron-left"></i></button>
+    <span id="month-label" style="font-weight:600;font-size:0.95rem;color:var(--text-primary);padding:6px 16px;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;min-width:140px;text-align:center;"></span>
+    <button onclick="changeMonth(1)" class="btn btn-outline-secondary btn-sm"><i class="fas fa-chevron-right"></i></button>
+    <button onclick="goToday()" class="btn btn-primary btn-sm">Today</button>
+  </div>
+</div>
+
+<div class="card p-3 mb-4">
+  <div class="d-flex align-items-center gap-4 flex-wrap">
+    <span style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;">Key:</span>
+    <div class="d-flex align-items-center gap-2"><span style="width:12px;height:12px;border-radius:3px;background:#1E40AF;display:inline-block;"></span><span style="font-size:0.78rem;">Litigation Activity</span></div>
+    <div class="d-flex align-items-center gap-2"><span style="width:12px;height:12px;border-radius:3px;background:#065F46;display:inline-block;"></span><span style="font-size:0.78rem;">Diary Next Date</span></div>
+    <div class="d-flex align-items-center gap-2"><span style="width:12px;height:12px;border-radius:3px;background:#991B1B;display:inline-block;"></span><span style="font-size:0.78rem;">Deadline</span></div>
+    <div class="d-flex align-items-center gap-2"><span style="width:12px;height:12px;border-radius:3px;background:#C9A84C;display:inline-block;"></span><span style="font-size:0.78rem;">Meeting</span></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;">
+        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:6px;">Sun</div>
+        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:6px;">Mon</div>
+        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:6px;">Tue</div>
+        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:6px;">Wed</div>
+        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:6px;">Thu</div>
+        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:6px;">Fri</div>
+        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:6px;">Sat</div>
+      </div>
+      <div id="calendar-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;"></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <h6 class="fw-bold mb-3" id="sidebar-title" style="color:var(--navy);">
+        <i class="fas fa-calendar-day me-2" style="color:var(--gold);"></i>Events
+      </h6>
+      <div id="events-sidebar">
+        <div class="text-center py-4" style="color:var(--text-muted);">
+          <i class="fas fa-mouse-pointer fa-2x mb-2 d-block opacity-25"></i>
+          <p class="small">Click a date to see events</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const events = {{ events_json|safe }};
+let currentDate = new Date();
+let selectedDate = null;
+
+function getEventsForDate(dateStr) {
+  return events.filter(e => e.date === dateStr);
+}
+
+function formatDate(date) {
+  var y = date.getFullYear();
+  var m = String(date.getMonth() + 1).padStart(2, "0");
+  var d = String(date.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + d;
+}
+
+function renderCalendar() {
+  var year = currentDate.getFullYear();
+  var month = currentDate.getMonth();
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  document.getElementById("month-label").textContent = months[month] + " " + year;
+
+  var grid = document.getElementById("calendar-grid");
+  grid.innerHTML = "";
+
+  var firstDay = new Date(year, month, 1).getDay();
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+  var today = formatDate(new Date());
+
+  for (var i = 0; i < firstDay; i++) {
+    var empty = document.createElement("div");
+    empty.style.cssText = "min-height:80px;";
+    grid.appendChild(empty);
+  }
+
+  for (var day = 1; day <= daysInMonth; day++) {
+    var dateStr = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    var dayEvents = getEventsForDate(dateStr);
+    var isToday = dateStr === today;
+    var isSelected = dateStr === selectedDate;
+
+    var cell = document.createElement("div");
+    cell.setAttribute("data-date", dateStr);
+    cell.style.cssText = "min-height:80px;padding:6px;border-radius:10px;cursor:pointer;border:1.5px solid " +
+      (isSelected ? "#C9A84C" : isToday ? "#0D1B3E" : "var(--border)") + ";" +
+      "background:" + (isSelected ? "rgba(201,168,76,0.1)" : isToday ? "rgba(13,27,62,0.05)" : "var(--card-bg)") + ";";
+
+    cell.innerHTML = "<div style='font-size:0.82rem;font-weight:" + (isToday ? "800" : "500") + ";color:" +
+      (isToday ? "#0D1B3E" : "var(--text-primary)") + ";margin-bottom:4px;'>" + day + "</div>";
+
+    dayEvents.slice(0, 2).forEach(function(ev) {
+      cell.innerHTML += "<div style='font-size:0.65rem;background:" + ev.color + ";color:white;border-radius:4px;padding:2px 5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + ev.title + "</div>";
+    });
+
+    if (dayEvents.length > 2) {
+      cell.innerHTML += "<div style='font-size:0.62rem;color:var(--text-muted);'>+" + (dayEvents.length - 2) + " more</div>";
+    }
+
+    cell.addEventListener("click", function() {
+      selectedDate = this.getAttribute("data-date");
+      var evs = getEventsForDate(selectedDate);
+      renderCalendar();
+      showSidebar(selectedDate, evs);
+    });
+
+    grid.appendChild(cell);
+  }
+}
+
+function showSidebar(dateStr, dayEvents) {
+  var parts = dateStr.split("-");
+  var date = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+  document.getElementById("sidebar-title").innerHTML =
+    "<i class='fas fa-calendar-day me-2' style='color:#C9A84C;'></i>" +
+    days[date.getDay()] + ", " + date.getDate() + " " + months[date.getMonth()];
+
+  var sidebar = document.getElementById("events-sidebar");
+
+  if (dayEvents.length === 0) {
+    sidebar.innerHTML = "<div class='text-center py-4' style='color:var(--text-muted);'><i class='fas fa-calendar-check fa-2x mb-2 d-block opacity-25'></i><p class='small'>No events on this day</p></div>";
+    return;
+  }
+
+  var html = "";
+  dayEvents.forEach(function(ev) {
+    html += "<a href='" + ev.url + "' style='text-decoration:none;display:block;'>" +
+      "<div class='mb-2 p-3' style='border-radius:10px;border-left:3px solid " + ev.color + ";background:var(--bg);'>" +
+      "<div style='font-size:0.82rem;font-weight:600;color:var(--text-primary);'>" + ev.title + "</div>" +
+      (ev.subtitle ? "<div style='font-size:0.75rem;color:var(--text-muted);margin-top:2px;'>" + ev.subtitle + "</div>" : "") +
+      "<div style='margin-top:6px;'><span style='font-size:0.68rem;padding:2px 8px;border-radius:99px;background:" + ev.color + ";color:white;font-weight:500;'>" + ev.type + "</span></div>" +
+      "</div></a>";
+  });
+  sidebar.innerHTML = html;
+}
+
+function changeMonth(dir) {
+  currentDate.setMonth(currentDate.getMonth() + dir);
+  selectedDate = null;
+  document.getElementById("events-sidebar").innerHTML = "<div class='text-center py-4' style='color:var(--text-muted);'><i class='fas fa-mouse-pointer fa-2x mb-2 d-block opacity-25'></i><p class='small'>Click a date to see events</p></div>";
+  document.getElementById("sidebar-title").innerHTML = "<i class='fas fa-calendar-day me-2' style='color:#C9A84C;'></i>Events";
+  renderCalendar();
+}
+
+function goToday() {
+  currentDate = new Date();
+  selectedDate = formatDate(new Date());
+  renderCalendar();
+  showSidebar(selectedDate, getEventsForDate(selectedDate));
+}
+
+renderCalendar();
+</script>
+{% endblock %}

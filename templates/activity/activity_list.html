@@ -1,0 +1,79 @@
+﻿{% extends "base.html" %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h5 class="fw-bold mb-0" style="color:var(--text-primary);">
+      <i class="{{ icon }} me-2" style="color:var(--gold);"></i>{{ title }}
+    </h5>
+    <p class="text-muted small mb-0">Cases with {{ title }} as next action</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th style="width:36px;"></th>
+          <th>Case No.</th>
+          <th>Title</th>
+          <th>Client</th>
+          <th>Next Action</th>
+          <th>Deadline</th>
+          <th>Next Court Date</th>
+          <th>Recorded By</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for activity in activities %}
+        <tr style="cursor:pointer;{% if activity.is_done %}opacity:0.45;{% endif %}">
+          <td onclick="event.stopPropagation()">
+            <form method="post" action="/cases/tasks/activity/{{ activity.id }}/toggle/">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-secondary" style="border-radius:6px;width:26px;height:26px;padding:0;" title="{% if activity.is_done %}Mark as not done{% else %}Mark as done{% endif %}">
+                <i class="fas fa-check" style="font-size:0.65rem;{% if activity.is_done %}color:#3A6B00;{% endif %}"></i>
+              </button>
+            </form>
+          </td>
+          <td onclick="window.location='/cases/{{ activity.case.pk }}/'"><span style="font-weight:700;color:var(--navy);font-size:0.85rem;{% if activity.is_done %}text-decoration:line-through;{% endif %}">{{ activity.case.case_number }}</span></td>
+          <td onclick="window.location='/cases/{{ activity.case.pk }}/'" style="font-size:0.85rem;">{{ activity.case.title|truncatechars:25 }}</td>
+          <td onclick="window.location='/cases/{{ activity.case.pk }}/'" style="font-size:0.82rem;color:var(--text-secondary);">{% if activity.case.client %}{{ activity.case.client.get_full_name }}{% else %}-{% endif %}</td>
+          <td onclick="window.location='/cases/{{ activity.case.pk }}/'" style="font-size:0.82rem;{% if activity.is_done %}text-decoration:line-through;{% endif %}">{{ activity.next_action|default:"-" }}</td>
+          <td onclick="window.location='/cases/{{ activity.case.pk }}/'" style="font-size:0.82rem;">
+            {% if activity.deadline %}
+            <span style="color:#CC0000;font-weight:600;">{{ activity.deadline|date:"d M Y" }}</span>
+            {% else %}-{% endif %}
+          </td>
+          <td onclick="window.location='/cases/{{ activity.case.pk }}/'" style="font-size:0.82rem;">
+            {% if activity.next_date %}
+            <span style="color:#1E40AF;font-weight:600;">{{ activity.next_date|date:"d M Y" }}</span>
+            {% else %}-{% endif %}
+          </td>
+          <td onclick="window.location='/cases/{{ activity.case.pk }}/'" style="font-size:0.82rem;color:var(--text-secondary);">{{ activity.recorded_by.get_full_name|default:activity.recorded_by.username }}</td>
+          <td onclick="window.location='/cases/{{ activity.case.pk }}/'" style="font-size:0.82rem;color:var(--text-muted);">{{ activity.activity_date|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9" class="text-center py-5 text-muted">
+            <i class="{{ icon }} fa-3x mb-3 d-block opacity-25"></i>
+            No {{ title }} entries yet
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if activities.has_other_pages %}
+  <div class="d-flex justify-content-center p-3">
+    <nav><ul class="pagination pagination-sm mb-0">
+      {% if activities.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ activities.previous_page_number }}">Previous</a></li>{% endif %}
+      <li class="page-item active"><a class="page-link" href="#">{{ activities.number }} of {{ activities.paginator.num_pages }}</a></li>
+      {% if activities.has_next %}<li class="page-item"><a class="page-link" href="?page={{ activities.next_page_number }}">Next</a></li>{% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

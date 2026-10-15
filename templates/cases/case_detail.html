@@ -1,0 +1,816 @@
+{% extends "base.html" %}
+{% block page_title %}{{ case.case_number }}<script>
+function printCase() {
+  var activeTab = document.querySelector('.tab-pane.show.active');
+  var printContent = activeTab ? activeTab.innerHTML : '';
+  var caseHeader = '<h1>{{ case.case_number }} - {{ case.title|escapejs }}</h1>';
+  printContent = caseHeader + printContent;
+  var win = window.open('', '_blank');
+  win.document.write('<html><head><title>Case - {{ case.case_number }}</title>');
+  win.document.write('<style>');
+  win.document.write('body { font-family: Arial, sans-serif; color: #374151; padding: 30px; }');
+  win.document.write('h1 { font-size: 1.4rem; color: #1B2A4A; margin-bottom: 4px; }');
+  win.document.write('h2 { font-size: 1rem; color: #4A6082; margin-bottom: 20px; border-bottom: 2px solid #0D1B3E; padding-bottom: 8px; }');
+  win.document.write('h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: #6B7280; margin-bottom: 10px; margin-top: 20px; }');
+  win.document.write('.row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }');
+  win.document.write('.col { flex: 1; min-width: 180px; }');
+  win.document.write('.label { font-size: 0.72rem; color: #9CA3AF; margin-bottom: 2px; }');
+  win.document.write('.value { font-size: 0.9rem; font-weight: 600; color: #374151; }');
+  win.document.write('.section { border: 1px solid #E8ECF2; border-radius: 8px; padding: 16px; margin-bottom: 16px; }');
+  win.document.write('.badge { padding: 3px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }');
+  win.document.write('.exec-box { background: #EEF4FF; border: 1px solid #93C5FD; border-radius: 8px; padding: 16px; }');
+  win.document.write('.exec-total { font-size: 1.2rem; font-weight: 800; color: #1E40AF; }');
+  win.document.write('.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 3px solid #0D1B3E; }');
+  win.document.write('.logo-text { font-size: 1.1rem; font-weight: 800; color: #0D1B3E; }');
+  win.document.write('.logo-sub { font-size: 0.7rem; color: #6B7280; text-transform: uppercase; letter-spacing: 0.1em; }');
+  win.document.write('.print-date { font-size: 0.75rem; color: #9CA3AF; text-align: right; }');
+  win.document.write('@media print { body { padding: 15px; } }');
+  win.document.write('</style></head><body>');
+  win.document.write('<div class="header">');
+  win.document.write('<div><div class="logo-text">Paul and Ngei CaseFiles</div><div class="logo-sub">Case Management System</div></div>');
+  win.document.write('<div class="print-date">Printed: ' + new Date().toLocaleDateString('en-KE', {day:"numeric",month:"long",year:"numeric"}) + '</div>');
+  win.document.write('</div>');
+  win.document.write(printContent);
+  win.document.write('</body></html>');
+  win.document.close();
+  win.print();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  var printBtn = document.getElementById('print-btn');
+  document.querySelectorAll('a[data-bs-toggle="tab"]').forEach(function(tabLink) {
+    tabLink.addEventListener('shown.bs.tab', function(e) {
+      if (e.target.getAttribute('href') === '#access') {
+        printBtn.style.display = 'none';
+      } else {
+        printBtn.style.display = '';
+      }
+    });
+  });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  var actionType = document.querySelector('select[name="next_action_type"]');
+  var deadline = document.querySelector('input[name="deadline"]');
+  if (!actionType || !deadline) return;
+  function syncNoticeDeadline() {
+    deadline.required = (actionType.value === 'notice_to_issue');
+  }
+  actionType.addEventListener('change', syncNoticeDeadline);
+  syncNoticeDeadline();
+});
+
+function toggleDiaryForm() {
+  var form = document.getElementById('diary-form-section');
+  if (form.style.display === 'none' || form.style.display === '') {
+    form.style.display = 'block';
+    form.scrollIntoView({behavior: 'smooth', block: 'start'});
+  } else {
+    form.style.display = 'none';
+  }
+}
+
+function calcExecution() {
+  var decretal = parseFloat(document.getElementById('decretal_sum').value) || 0;
+  var paid = parseFloat(document.getElementById('paid_amount').value) || 0;
+  var costs = parseFloat(document.getElementById('execution_costs').value) || 0;
+  var unpaid = decretal - paid;
+  var total = unpaid + costs;
+  document.getElementById('unpaid_display').textContent = 'KES ' + unpaid.toLocaleString('en-KE', {minimumFractionDigits:2, maximumFractionDigits:2});
+  document.getElementById('total_display').textContent = 'KES ' + total.toLocaleString('en-KE', {minimumFractionDigits:2, maximumFractionDigits:2});
+  document.getElementById('unpaid_amount').value = unpaid;
+  document.getElementById('total_amount').value = total;
+}
+
+// Lock permission based on selected user role
+document.addEventListener('DOMContentLoaded', function() {
+  var userSelect = document.querySelector('select[name="user_id"]');
+  var permSelect = document.getElementById('permission-select');
+  if (userSelect && permSelect) {
+    userSelect.addEventListener('change', function() {
+      var selectedOption = this.options[this.selectedIndex];
+      var roleText = selectedOption.text.toLowerCase();
+      if (roleText.includes('secretary') || roleText.includes('clerk') || roleText.includes('finance') || roleText.includes('auditor')) {
+        permSelect.value = 'view';
+        permSelect.disabled = true;
+        permSelect.style.background = '#F3F4F6';
+        permSelect.style.color = '#9CA3AF';
+      } else {
+        permSelect.disabled = false;
+        permSelect.style.background = '';
+        permSelect.style.color = '';
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
+{% block content %}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="/cases/" style="color:var(--text-secondary);text-decoration:none;">
+    <i class="fas fa-arrow-left"></i>
+  </a>
+  <div class="flex-grow-1">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h5 class="fw-bold mb-0" style="color:var(--text-primary);">{{ case.case_number }}</h5>
+      {% if case.status == "open" %}
+      <span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#FFF3CC;color:#7A5200;border:1px solid #FFC000;">Open</span>
+      {% elif case.status == "closed" %}
+      <span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#E8F5D0;color:#3A6B00;border:1px solid #92D050;">Closed</span>
+      {% elif case.status == "execution" %}
+      <span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#EEF4FF;color:#1E40AF;border:1px solid #93C5FD;">Execution</span>
+      {% endif %}
+      <span class="badge badge-{{ case.priority }}" style="font-size:0.72rem;padding:4px 10px;border-radius:99px;">{{ case.get_priority_display }}</span>
+    </div>
+    <p class="text-muted small mb-0">{{ case.title }}</p>
+  </div>
+  {% if can_edit %}
+  <a href="/cases/{{ case.pk }}/edit/" class="btn btn-primary btn-sm">
+    <i class="fas fa-edit me-1"></i>Edit
+  </a>
+  {% endif %}
+  {% if can_delete %}
+  <a href="/cases/{{ case.pk }}/delete/" class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;border:none;">
+    <i class="fas fa-trash me-1"></i>Delete
+  </a>
+  {% endif %}
+  <button id="print-btn" onclick="printCase()" class="btn btn-sm" style="background:#F3F4F6;color:#374151;border:1px solid #E8ECF2;">
+    <i class="fas fa-print me-1"></i>Print
+  </button>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" style="border-bottom:2px solid var(--border);">
+      <li class="nav-item">
+        <a class="nav-link active" href="#overview" data-bs-toggle="tab" style="font-size:0.85rem;font-weight:500;color:var(--text-secondary);border:none;padding:10px 16px;">
+          <i class="fas fa-info-circle me-1"></i>Overview
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#diary" data-bs-toggle="tab" style="font-size:0.85rem;font-weight:500;color:var(--text-secondary);border:none;padding:10px 16px;">
+          <i class="fas fa-book me-1"></i>Case Diary
+          <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ activities.count }}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#documents" data-bs-toggle="tab" style="font-size:0.85rem;font-weight:500;color:var(--text-secondary);border:none;padding:10px 16px;">
+          <i class="fas fa-file-alt me-1"></i>Documents
+          <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ documents.count }}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#notes" data-bs-toggle="tab" style="font-size:0.85rem;font-weight:500;color:var(--text-secondary);border:none;padding:10px 16px;">
+          <i class="fas fa-sticky-note me-1"></i>Notes
+          <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ notes.count }}</span>
+        </a>
+      </li>
+      {% if can_share %}
+      <li class="nav-item">
+        <a class="nav-link" href="#access" data-bs-toggle="tab" style="font-size:0.85rem;font-weight:500;color:var(--text-secondary);border:none;padding:10px 16px;">
+          <i class="fas fa-user-friends me-1"></i>Access
+          <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ collaborators.count }}</span>
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- Overview Tab -->
+      <div class="tab-pane fade show active" id="overview">
+        <div style="margin-bottom:16px;">
+          <h1 style="font-size:1.3rem;font-weight:800;color:var(--navy);margin-bottom:2px;">{{ case.case_number }} - {{ case.title }}</h1>
+          <div style="font-size:0.82rem;color:var(--text-muted);">
+            {% if case.status == "open" %}<span style="background:#FFF3CC;color:#7A5200;border:1px solid #FFC000;padding:2px 10px;border-radius:99px;font-size:0.78rem;">Open</span>
+            {% elif case.status == "closed" %}<span style="background:#E8F5D0;color:#3A6B00;border:1px solid #92D050;padding:2px 10px;border-radius:99px;font-size:0.78rem;">Closed</span>
+            {% elif case.status == "execution" %}<span style="background:#EEF4FF;color:#1E40AF;border:1px solid #93C5FD;padding:2px 10px;border-radius:99px;font-size:0.78rem;">Execution</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card p-4 mb-3">
+          <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Case Information</h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Category</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">{{ case.get_category_display }}</div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Department</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">{{ case.get_department_display }}</div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Court Rank</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">
+                {% if case.court_rank == "other" %}{{ case.court_rank_other|default:"-" }}
+                {% elif case.court_rank %}{{ case.get_court_rank_display }}
+                {% else %}-{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Court Station</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">{{ case.court|default:"-" }}</div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Judiciary Case Number</div>
+              <div style="font-size:0.875rem;font-weight:700;color:var(--navy);">{{ case.judiciary_case_number|default:"-" }}</div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Date of Instruction</div>
+              <div style="font-size:0.875rem;font-weight:600;color:var(--navy);">{% if case.date_of_instruction %}{{ case.date_of_instruction|date:"d M Y" }}{% else %}-{% endif %}</div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Filing Date</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">{{ case.filing_date|date:"d M Y" }}</div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Upcoming Activity</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">
+                {% if case.upcoming_activity == "other" %}{{ case.upcoming_activity_other|default:"-" }}
+                {% elif case.upcoming_activity %}{{ case.get_upcoming_activity_display }}
+                {% else %}-{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Activity Date</div>
+              <div style="font-size:0.875rem;font-weight:600;color:{% if case.upcoming_activity_date %}#EF4444{% else %}var(--text-primary){% endif %};">
+                {% if case.upcoming_activity_date %}{{ case.upcoming_activity_date|date:"d M Y" }}{% else %}-{% endif %}
+              </div>
+            </div>
+            <div class="col-12">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Description</div>
+              <div style="font-size:0.875rem;color:var(--text-primary);line-height:1.6;">{{ case.description }}</div>
+            </div>
+            {% if case.notes %}
+            <div class="col-12">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Notes</div>
+              <div style="font-size:0.875rem;color:var(--text-primary);line-height:1.6;">{{ case.notes }}</div>
+            </div>
+            {% endif %}
+            {% if case.status == "execution" and case.decretal_sum %}
+            <div class="col-12">
+              <div style="background:#EEF4FF;border-radius:10px;padding:16px;border:1px solid #93C5FD;">
+                <div style="font-size:0.8rem;font-weight:700;color:#1E40AF;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">
+                  <i class="fas fa-gavel me-2"></i>Execution Details
+                </div>
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Decretal Sum</div>
+                    <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);">KES {{ case.decretal_sum|floatformat:2 }}</div>
+                  </div>
+                  <div class="col-md-6">
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Paid Amount</div>
+                    <div style="font-size:0.95rem;font-weight:600;color:#065F46;">KES {{ case.paid_amount|floatformat:2|default:"0.00" }}</div>
+                  </div>
+                  <div class="col-md-6">
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Unpaid Amount</div>
+                    <div style="font-size:0.95rem;font-weight:700;color:#991B1B;">
+                      KES {% if case.decretal_sum and case.paid_amount %}{{ case.decretal_sum|add:"-"|add:case.paid_amount|floatformat:2 }}{% else %}{{ case.decretal_sum|floatformat:2 }}{% endif %}
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Execution Costs</div>
+                    <div style="font-size:0.95rem;font-weight:600;color:var(--text-primary);">KES {{ case.execution_costs|floatformat:2|default:"0.00" }}</div>
+                  </div>
+                  <div class="col-12" style="border-top:1px solid #BFDBFE;margin-top:8px;padding-top:8px;">
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Total Outstanding</div>
+                    <div style="font-size:1.2rem;font-weight:800;color:#1E40AF;">
+                      KES {% if case.decretal_sum %}{{ case.decretal_sum|floatformat:2 }}{% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Case Diary Tab -->
+      <div class="tab-pane fade" id="diary">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0" style="color:var(--navy);">
+            <i class="fas fa-history me-2" style="color:var(--gold);"></i>Case Diary
+          </h6>
+          <button type="button" class="btn btn-primary btn-sm" onclick="toggleDiaryForm()">
+            <i class="fas fa-plus me-1"></i>Add to Diary
+          </button>
+        </div>
+
+        <div id="diary-form-section" style="display:none;">
+        <div class="card p-4 mb-4" style="border-left:4px solid var(--gold);">
+          <h6 class="fw-bold mb-1" style="color:var(--navy);">
+            <i class="fas fa-pen me-2" style="color:var(--gold);"></i>Add to Diary
+          </h6>
+          <form method="post" action="/cases/{{ case.pk }}/add-activity/">
+            {% csrf_token %}
+            <div class="row g-3">
+
+              <!-- Date and Court -->
+              <div class="col-md-6">
+                <label class="form-label">Date of Appearance <span class="text-danger">*</span></label>
+                <input type="date" name="activity_date" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Court</label>
+                <input type="text" name="court_name" class="form-control" placeholder="e.g. Milimani Law Courts, Nairobi">
+              </div>
+
+              <!-- Purpose of Appearance -->
+              <div class="col-md-6">
+                <label class="form-label">Purpose of Appearance</label>
+                <select name="activity_type" class="form-select">
+                  <option value="">-- Select Purpose --</option>
+                  <option value="hearing">Hearing</option>
+                  <option value="mention">Mention</option>
+                  <option value="pretrial">Pretrial Conference</option>
+                  <option value="interparties">Interparties Hearing</option>
+                  <option value="judgement">Judgement</option>
+                  <option value="ruling">Ruling</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Description of Purpose</label>
+                <input type="text" name="activity_type_other" class="form-control" placeholder="Describe the purpose of appearance...">
+              </div>
+
+              <!-- Parties Present -->
+              <div class="col-12">
+                <label class="form-label">Parties Present</label>
+                <textarea name="parties_present" class="form-control" rows="2" placeholder="e.g. Plaintiff - John Doe (In Person), Defendant - Jane Smith (Through Counsel Mr. Brown)..."></textarea>
+              </div>
+
+              <!-- Court Orders -->
+              <div class="col-12">
+                <label class="form-label">Court Orders</label>
+                <textarea name="court_orders" class="form-control" rows="3" placeholder="e.g. Matter stood over to 20 June 2026 for mention. Plaintiff to file submissions by 10 June 2026..."></textarea>
+              </div>
+
+              <!-- Next Action Required -->
+              <div class="col-md-6">
+                <label class="form-label">Next Action Required</label>
+                <select name="next_action_type" class="form-select">
+                  <option value="">-- Select Action --</option>
+                  <option value="submissions">Submissions</option>
+                  <option value="responses">Responses</option>
+                  <option value="client_meeting">Client Meeting</option>
+                  <option value="consultation">Consultation Meeting</option>
+                  <option value="notice_to_issue">Notice to Issue</option>
+                  <option value="execution">Execution</option>
+                  <option value="mediation">Mediation</option>
+                  <option value="arbitration">Arbitration</option>
+                  <option value="appeal">Appeal</option>
+                  <option value="other">Other</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Description of Next Action</label>
+                <input type="text" name="next_action" class="form-control" placeholder="Describe what needs to be done...">
+              </div>
+
+              <!-- Deadline -->
+              <div class="col-md-6">
+                <label class="form-label">Deadline of Next Action</label>
+                <input type="date" name="deadline" class="form-control">
+              </div>
+
+              <!-- Next Court Activity -->
+              <div class="col-md-6">
+                <label class="form-label">Next Court Activity</label>
+                <select name="next_court_activity" class="form-select">
+                  <option value="">-- Select Activity --</option>
+                  <option value="hearing">Hearing</option>
+                  <option value="mention">Mention</option>
+                  <option value="ruling">Ruling</option>
+                  <option value="judgement">Judgement</option>
+                  <option value="interparties">Interparties Hearing</option>
+                  <option value="execution">Execution</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Description of Next Court Activity</label>
+                <input type="text" name="next_court_activity_desc" class="form-control" placeholder="Describe next court activity...">
+              </div>
+
+              <!-- Next Court Date -->
+              <div class="col-md-6">
+                <label class="form-label">Next Court Date</label>
+                <input type="date" name="next_date" class="form-control">
+              </div>
+
+              <!-- Case Status -->
+              <div class="col-12">
+                <hr style="border-color:var(--border);">
+                <label class="form-label fw-bold">Update Case Status</label>
+                <div class="d-flex gap-3 mt-1">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="case_status" id="status_open" value="open" checked onclick="document.getElementById('execution_section').style.display='none'">
+                    <label class="form-check-label" for="status_open" style="font-size:0.875rem;">
+                      <span style="background:#FFF3CC;color:#7A5200;border:1px solid #FFC000;padding:2px 10px;border-radius:99px;font-size:0.78rem;">Open</span>
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="case_status" id="status_closed" value="closed" onclick="document.getElementById('execution_section').style.display='none'">
+                    <label class="form-check-label" for="status_closed" style="font-size:0.875rem;">
+                      <span style="background:#E8F5D0;color:#3A6B00;border:1px solid #92D050;padding:2px 10px;border-radius:99px;font-size:0.78rem;">Closed</span>
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="case_status" id="status_execution" value="execution" onclick="document.getElementById('execution_section').style.display='block';calcExecution();">
+                    <label class="form-check-label" for="status_execution" style="font-size:0.875rem;">
+                      <span style="background:#EEF4FF;color:#1E40AF;border:1px solid #93C5FD;padding:2px 10px;border-radius:99px;font-size:0.78rem;">Execution</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Execution Section - shows when Execution is selected -->
+              <div class="col-12" id="execution_section" style="display:none;">
+                <div class="p-3" style="background:#EEF4FF;border-radius:10px;border:1px solid #93C5FD;">
+                  <h6 class="fw-bold mb-3" style="color:#1E40AF;font-size:0.85rem;">
+                    <i class="fas fa-gavel me-2"></i>Execution Details
+                  </h6>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Decretal Sum (KES)</label>
+                      <input type="number" name="decretal_sum" id="decretal_sum" class="form-control" placeholder="0.00" step="0.01"
+                        value="{{ case.decretal_sum|default:'' }}" oninput="calcExecution()">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Paid Amount (KES)</label>
+                      <input type="number" name="paid_amount" id="paid_amount" class="form-control" placeholder="0.00" step="0.01"
+                        value="{{ case.paid_amount|default:'' }}" oninput="calcExecution()">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Unpaid Amount (KES)</label>
+                      <div id="unpaid_display" style="background:#FEE2E2;border:1px solid #FCA5A5;border-radius:9px;padding:9px 13px;font-weight:700;color:#991B1B;font-size:0.95rem;">
+                        KES 0.00
+                      </div>
+                      <input type="hidden" name="unpaid_amount" id="unpaid_amount" value="0">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Execution Costs (KES)</label>
+                      <input type="number" name="execution_costs" id="execution_costs" class="form-control" placeholder="0.00" step="0.01"
+                        value="{{ case.execution_costs|default:'' }}" oninput="calcExecution()">
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Total (KES)</label>
+                      <div id="total_display" style="background:#D1FAE5;border:1px solid #92D050;border-radius:9px;padding:9px 13px;font-weight:700;color:#065F46;font-size:1.1rem;">
+                        KES 0.00
+                      </div>
+                      <input type="hidden" name="total_amount" id="total_amount" value="0">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-3">
+              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleDiaryForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="fas fa-save me-2"></i>Save to Case Diary
+              </button>
+            </div>
+          </form>
+        </div>
+        </div>
+
+        <div class="card p-4">
+          <h6 class="fw-bold mb-4" style="color:var(--navy);">
+            Case Diary ({{ activities.count }} entries)
+          </h6>
+          {% for activity in activities %}
+          <div class="d-flex gap-3 mb-4">
+            <div style="flex-shrink:0;width:90px;text-align:right;">
+              <div style="font-size:1.1rem;font-weight:800;color:var(--navy);line-height:1;">{{ activity.activity_date|date:"d" }}</div>
+              <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">{{ activity.activity_date|date:"M Y" }}</div>
+            </div>
+            <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;">
+              <div style="width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid white;box-shadow:0 0 0 2px var(--gold);margin-top:4px;"></div>
+              {% if not forloop.last %}
+              <div style="width:2px;flex:1;background:var(--border);margin-top:4px;min-height:40px;"></div>
+              {% endif %}
+            </div>
+            <div style="flex:1;padding-bottom:16px;">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <span style="font-size:0.78rem;font-weight:700;color:var(--navy);background:var(--bg);padding:3px 10px;border-radius:99px;border:1px solid var(--border);">
+                    {{ activity.get_activity_type_display }}
+                  </span>
+                  {% if activity.activity_type_other %}
+                  <span style="font-size:0.78rem;color:var(--text-secondary);">{{ activity.activity_type_other }}</span>
+                  {% endif %}
+                  {% if activity.court_name %}
+                  <span style="font-size:0.72rem;color:var(--text-muted);"><i class="fas fa-landmark me-1"></i>{{ activity.court_name }}</span>
+                  {% endif %}
+                  <span style="font-size:0.72rem;color:var(--text-muted);">by {{ activity.recorded_by.get_full_name|default:activity.recorded_by.username }}</span>
+                </div>
+                {% if can_delete %}
+                <form method="post" action="/cases/{{ case.pk }}/delete-activity/{{ activity.pk }}/" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" style="background:none;border:none;color:var(--text-muted);font-size:0.75rem;cursor:pointer;padding:2px 6px;" title="Delete">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+              {% if activity.parties_present %}
+              <div class="mb-2" style="background:#EEF4FF;border-radius:8px;padding:12px;border-left:3px solid #1E40AF;">
+                <div style="font-size:0.68rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Parties Present</div>
+                <div style="font-size:0.85rem;color:var(--text-primary);line-height:1.6;">{{ activity.parties_present }}</div>
+              </div>
+              {% endif %}
+              {% if activity.court_orders %}
+              {% for section in activity.court_orders.splitlines %}
+              {% if section %}
+              <div class="mb-2" style="background:{% if 'Next Court Activity' in section %}#F0FDF4{% else %}var(--bg){% endif %};border-radius:8px;padding:12px;border-left:3px solid {% if 'Next Court Activity' in section %}#065F46{% else %}var(--navy){% endif %};">
+                <div style="font-size:0.68rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">
+                  {% if 'Next Court Activity' in section %}Next Court Activity
+                  {% else %}Court Orders{% endif %}
+                </div>
+                <div style="font-size:0.85rem;color:var(--text-primary);line-height:1.6;">{{ section }}</div>
+              </div>
+              {% endif %}
+              {% endfor %}
+              {% endif %}
+              {% if activity.next_action %}
+              <div class="mb-2" style="background:#FEF9EE;border-radius:8px;padding:12px;border-left:3px solid #FFC000;">
+                <div style="font-size:0.68rem;font-weight:700;color:#92400E;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Next Action</div>
+                <div style="font-size:0.85rem;color:var(--text-primary);line-height:1.6;">{{ activity.next_action }}</div>
+              </div>
+              {% endif %}
+              <div class="d-flex gap-2 flex-wrap mt-2">
+                {% if activity.next_date %}
+                <span style="font-size:0.72rem;background:#EEF4FF;color:#1E40AF;border:1px solid #BFDBFE;padding:3px 10px;border-radius:99px;font-weight:500;">
+                  <i class="fas fa-calendar-alt me-1"></i>Next: {{ activity.next_date|date:"d M Y" }}
+                </span>
+                {% endif %}
+                {% if activity.deadline %}
+                <span style="font-size:0.72rem;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;padding:3px 10px;border-radius:99px;font-weight:500;">
+                  <i class="fas fa-exclamation-circle me-1"></i>Deadline: {{ activity.deadline|date:"d M Y" }}
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="text-center py-5" style="color:var(--text-muted);">
+            <i class="fas fa-book-open fa-3x mb-3 d-block opacity-25"></i>
+            <p class="fw-bold mb-1">No diary entries yet</p>
+            <p class="small">Record the first court appearance above</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Documents Tab -->
+      <div class="tab-pane fade" id="documents">
+        <div class="card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0">Documents</h6>
+            {% if can_upload_doc %}
+            <a href="/documents/upload/{{ case.pk }}/" class="btn btn-primary btn-sm">
+              <i class="fas fa-upload me-1"></i>Upload
+            </a>
+            {% endif %}
+          </div>
+          {% for doc in documents %}
+          <div class="d-flex align-items-center justify-content-between p-3 mb-2" style="background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+            <div class="d-flex align-items-center gap-3">
+              <div style="width:36px;height:36px;background:var(--navy);border-radius:9px;display:flex;align-items:center;justify-content:center;">
+                <i class="fas fa-file-pdf" style="color:var(--gold);font-size:0.85rem;"></i>
+              </div>
+              <div>
+                <div style="font-size:0.85rem;font-weight:600;color:var(--text-primary);">{{ doc.title }}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);">{{ doc.get_doc_type_display }} - {{ doc.uploaded_at|date:"d M Y" }}</div>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              {% if doc.is_previewable %}<button type="button" onclick="openDocPreview('/documents/{{ doc.pk }}/preview/')" class="btn btn-sm btn-outline-success"><i class="fas fa-eye"></i></button>{% endif %}
+              <a href="/documents/{{ doc.pk }}/download/" target="_blank" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-download"></i>
+              </a>
+              {% if can_delete_doc %}
+              <a href="/documents/{{ doc.pk }}/delete/" class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;border:none;">
+                <i class="fas fa-trash"></i>
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          {% empty %}
+          <div class="text-center py-4" style="color:var(--text-muted);">
+            <i class="fas fa-file-alt fa-2x mb-2 d-block opacity-25"></i>
+            No documents uploaded yet
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Notes Tab -->
+      <div class="tab-pane fade" id="notes">
+        <div class="card p-4">
+          {% if can_add_note %}
+          <h6 class="fw-bold mb-3">Add Note</h6>
+          <form method="post" action="/cases/{{ case.pk }}/add-note/" class="mb-4">
+            {% csrf_token %}
+            {{ note_form.note }}
+            <div class="mt-2">
+              <label class="form-label" style="font-size:0.78rem;">Next Action <span class="text-muted">(what needs to happen next - optional)</span></label>
+              <input type="text" name="next_action" class="form-control form-control-sm" placeholder="e.g. Follow up with client on documents">
+            </div>
+            <div class="mt-2">
+              <label class="form-label" style="font-size:0.78rem;">Deadline <span class="text-muted">(optional - creates a pending task if Next Action is also filled)</span></label>
+              <input type="date" name="note_deadline" class="form-control form-control-sm">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm mt-2">
+              <i class="fas fa-plus me-1"></i>Add Note
+            </button>
+          </form>
+          <hr style="border-color:var(--border);">
+          {% endif %}
+          <h6 class="fw-bold mb-3">Case Notes</h6>
+          {% for note in notes %}
+          <div class="p-3 mb-2" style="background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+            <div class="d-flex justify-content-between mb-1">
+              <span style="font-size:0.8rem;font-weight:600;color:var(--navy);">
+                {{ note.author.get_full_name|default:note.author.username }}
+              </span>
+              <span style="font-size:0.72rem;color:var(--text-muted);">{{ note.created_at|date:"d M Y, H:i" }}</span>
+            </div>
+            <p style="font-size:0.85rem;color:var(--text-primary);margin:0;line-height:1.5;">{{ note.note }}</p>
+            {% if note.deadline %}
+            <div class="mt-2 pt-2" style="border-top:1px solid var(--border);font-size:0.78rem;{% if note.is_done %}color:var(--text-muted);text-decoration:line-through;{% else %}color:#991B1B;{% endif %}">
+              <i class="fas fa-flag me-1"></i>{{ note.next_action }} - Due {{ note.deadline|date:"d M Y" }}
+              {% if note.is_done %}<span class="badge" style="background:#E8F5D0;color:#3A6B00;margin-left:6px;">Done</span>{% endif %}
+            </div>
+            {% endif %}
+          </div>
+          {% empty %}
+          <div class="text-center py-4" style="color:var(--text-muted);">
+            <i class="fas fa-sticky-note fa-2x mb-2 d-block opacity-25"></i>
+            No notes yet
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Access Tab -->
+      {% if can_share %}
+      <div class="tab-pane fade" id="access">
+        <div class="card p-4 mb-3">
+          <h6 class="fw-bold mb-3">Share Case Access</h6>
+          <form method="post" action="/cases/{{ case.pk }}/share/">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-5">
+                <label class="form-label">Select User</label>
+                <select name="user_id" class="form-select" required>
+                  <option value="">-- Choose a user --</option>
+                  {% for advocate in advocates %}
+                  <option value="{{ advocate.pk }}">
+                    {{ advocate.get_full_name|default:advocate.username }}
+                    {% if advocate.profile %} - {{ advocate.profile.get_role_display }}{% endif %}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Permission Level</label>
+                <select name="permission" class="form-select" id="permission-select">
+                  <option value="view">View Only</option>
+                  <option value="full">Full Access</option>
+                </select>
+              </div>
+              <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                  <i class="fas fa-user-plus me-1"></i>Share
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card p-4">
+          <h6 class="fw-bold mb-3">Current Access</h6>
+          {% if case.advocate %}
+          <div class="d-flex align-items-center justify-content-between p-3 mb-2" style="background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+            <div class="d-flex align-items-center gap-3">
+              <div style="width:36px;height:36px;background:var(--navy);border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;font-size:0.8rem;">
+                {{ case.advocate.first_name|slice:":1"|default:case.advocate.username|slice:":1"|upper }}
+              </div>
+              <div>
+                <div style="font-size:0.875rem;font-weight:600;color:var(--text-primary);">{{ case.advocate.get_full_name|default:case.advocate.username }}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);">Lead Advocate</div>
+              </div>
+            </div>
+            <span style="background:#D1FAE5;color:#065F46;font-size:0.72rem;padding:3px 10px;border-radius:99px;font-weight:600;">Owner</span>
+          </div>
+          {% endif %}
+          {% for collab in collaborators %}
+          <div class="d-flex align-items-center justify-content-between p-3 mb-2" style="background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+            <div class="d-flex align-items-center gap-3">
+              <div style="width:36px;height:36px;background:#EEF4FF;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#1E40AF;font-weight:700;font-size:0.8rem;">
+                {{ collab.user.first_name|slice:":1"|default:collab.user.username|slice:":1"|upper }}
+              </div>
+              <div>
+                <div style="font-size:0.875rem;font-weight:600;color:var(--text-primary);">{{ collab.user.get_full_name|default:collab.user.username }}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);">Added by {{ collab.added_by.get_full_name|default:collab.added_by.username }}</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span style="background:{% if collab.permission == 'full' %}#DBEAFE{% else %}#F3F4F6{% endif %};color:{% if collab.permission == 'full' %}#1E40AF{% else %}#374151{% endif %};font-size:0.72rem;padding:3px 10px;border-radius:99px;font-weight:600;">
+                {{ collab.get_permission_display }}
+              </span>
+              <form method="post" action="/cases/{{ case.pk }}/remove-collaborator/{{ collab.user.pk }}/" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;border:none;padding:4px 10px;">
+                  <i class="fas fa-times"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+          {% empty %}
+          {% if not case.advocate %}
+          <div class="text-center py-4" style="color:var(--text-muted);">No one has access yet</div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- Right Column -->
+  <div class="col-lg-4">
+    <div class="card p-4 mb-3">
+      <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Client</h6>
+      {% if case.client %}
+      <div class="d-flex align-items-center gap-3">
+        <div style="width:40px;height:40px;background:var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:700;">
+          {{ case.client.first_name|slice:":1" }}
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;color:var(--text-primary);">{{ case.client.get_full_name }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">{{ case.client.phone }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">{{ case.client.email }}</div>
+        </div>
+      </div>
+      <a href="/clients/{{ case.client.pk }}/" class="btn btn-sm btn-outline-secondary w-100 mt-3" style="font-size:0.78rem;">View Client Profile</a>
+      {% else %}
+      <p class="text-muted small mb-0">No client linked</p>
+      {% endif %}
+    </div>
+
+    <div class="card p-4 mb-3">
+      <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Lead Advocate</h6>
+      {% if case.advocate %}
+      <div class="d-flex align-items-center gap-3">
+        <div style="width:40px;height:40px;background:var(--navy);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;">
+          {{ case.advocate.first_name|slice:":1"|default:case.advocate.username|slice:":1"|upper }}
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;color:var(--text-primary);">{{ case.advocate.get_full_name|default:case.advocate.username }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">{{ case.advocate.email }}</div>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No advocate assigned</p>
+      {% endif %}
+    </div>
+
+    {% if collaborators %}
+    <div class="card p-4 mb-3">
+      <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Also Working On This</h6>
+      {% for collab in collaborators %}
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div style="width:30px;height:30px;background:#EEF4FF;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#1E40AF;font-weight:700;font-size:0.72rem;">
+          {{ collab.user.first_name|slice:":1"|default:collab.user.username|slice:":1"|upper }}
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:0.82rem;font-weight:500;color:var(--text-primary);">{{ collab.user.get_full_name|default:collab.user.username }}</div>
+        </div>
+        <span style="font-size:0.65rem;color:var(--text-muted);">{{ collab.get_permission_display }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card p-4">
+      <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Timeline</h6>
+      <div class="mb-2">
+        <div style="font-size:0.72rem;color:var(--text-muted);">Created</div>
+        <div style="font-size:0.82rem;color:var(--text-primary);font-weight:500;">{{ case.created_at|date:"d M Y, H:i" }}</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;color:var(--text-muted);">Last Updated</div>
+        <div style="font-size:0.82rem;color:var(--text-primary);font-weight:500;">{{ case.updated_at|date:"d M Y, H:i" }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

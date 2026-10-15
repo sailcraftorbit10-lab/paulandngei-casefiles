@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <a href="/cases/" style="color:var(--text-secondary);text-decoration:none;">
+        <i class="fas fa-arrow-left"></i>
+      </a>
+      <div>
+        <h5 class="fw-bold mb-0" style="color:var(--text-primary);">{{ title }}</h5>
+        <p class="text-muted small mb-0">Fill in the details below</p>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- Client Section -->
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3" style="color:var(--navy);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;">
+          <i class="fas fa-user me-2" style="color:var(--gold);"></i>Client
+        </h6>
+        <div class="d-flex gap-2 mb-3">
+          <button type="button" class="btn btn-sm" id="btn-existing"
+            style="background:var(--navy);color:white;border-radius:8px;font-size:0.8rem;"
+            onclick="switchMode('existing')">Select Existing Client</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-new"
+            style="border-radius:8px;font-size:0.8rem;"
+            onclick="switchMode('new')">+ New Client</button>
+        </div>
+        <input type="hidden" name="client_mode" id="client_mode" value="existing">
+        <div id="section-existing">
+          <label class="form-label">Select Client</label>
+          {{ form.existing_client }}
+          {% if form.existing_client.errors %}
+          <div class="text-danger small mt-1">{{ form.existing_client.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div id="section-new" style="display:none;">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name <span class="text-danger">*</span></label>
+              <input type="text" name="new_client_first_name" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name <span class="text-danger">*</span></label>
+              <input type="text" name="new_client_last_name" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" name="new_client_email" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="text" name="new_client_phone" class="form-control">
+            </div>
+          </div>
+          <div class="alert mt-3 mb-0" style="background:#FEF9EE;border:1px solid #F9D77E;border-radius:9px;font-size:0.8rem;color:#92400E;">
+            <i class="fas fa-info-circle me-1"></i>
+            This client will be automatically added to Client Management.
+          </div>
+        </div>
+      </div>
+
+      <!-- Case Details -->
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3" style="color:var(--navy);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;">
+          <i class="fas fa-folder-open me-2" style="color:var(--gold);"></i>Case Details
+        </h6>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Case Title <span class="text-danger">*</span></label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Category <span class="text-danger">*</span></label>
+            {{ form.category }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+              <option value="execution">Execution</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Priority</label>
+            {{ form.priority }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Department</label>
+            {{ form.department }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Assigned Advocate</label>
+            {{ form.advocate }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description <span class="text-danger">*</span></label>
+            {{ form.description }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Court & Dates -->
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3" style="color:var(--navy);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;">
+          <i class="fas fa-gavel me-2" style="color:var(--gold);"></i>Court and Dates
+        </h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Court Rank</label>
+            <select name="court_rank" id="id_court_rank" class="form-select">
+              <option value="">-- Select Court --</option>
+              <option value="supreme_court" {% if case and case.court_rank == "supreme_court" %}selected{% endif %}>Supreme Court</option>
+              <option value="court_of_appeal" {% if case and case.court_rank == "court_of_appeal" %}selected{% endif %}>Court of Appeal</option>
+              <option value="high_court" {% if case and case.court_rank == "high_court" %}selected{% endif %}>High Court</option>
+              <option value="tribunal" {% if case and case.court_rank == "tribunal" %}selected{% endif %}>Tribunal</option>
+              <option value="magistrate_court" {% if case and case.court_rank == "magistrate_court" %}selected{% endif %}>Magistrate Court</option>
+              <option value="small_claims_court" {% if case and case.court_rank == "small_claims_court" %}selected{% endif %}>Small Claims Court</option>
+              <option value="other" {% if case and case.court_rank == "other" %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+          <div class="col-md-6" id="court_other_div" style="{% if case and case.court_rank == 'other' %}display:block{% else %}display:none{% endif %};">
+            <label class="form-label">Specify Court</label>
+            <input type="text" name="court_rank_other" class="form-control"
+              value="{% if case %}{{ case.court_rank_other }}{% endif %}"
+              placeholder="Enter court name...">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Court Station</label>
+            <input type="text" name="court" class="form-control"
+              value="{% if case %}{{ case.court }}{% endif %}"
+              placeholder="e.g. Nairobi, Mombasa, Kisumu">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Judiciary Case Number</label>
+            <input type="text" name="judiciary_case_number" class="form-control"
+              value="{% if case %}{{ case.judiciary_case_number }}{% endif %}"
+              placeholder="e.g. HCCC/123/2024">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Date of Instruction <span class="text-danger">*</span></label>
+            <input type="date" name="date_of_instruction" class="form-control" required
+              value="{% if case %}{{ case.date_of_instruction|date:'Y-m-d' }}{% endif %}">
+            <div class="form-text" style="font-size:0.72rem;color:var(--text-muted);">Determines the year in the case number</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Filing Date</label>
+            <input type="date" name="filing_date" class="form-control"
+              value="{% if case %}{{ case.filing_date|date:'Y-m-d' }}{% endif %}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Upcoming Activity</label>
+            <select name="upcoming_activity" id="id_upcoming_activity" class="form-select">
+              <option value="">-- Select Activity --</option>
+              <option value="hearing" {% if case and case.upcoming_activity == "hearing" %}selected{% endif %}>Hearing</option>
+              <option value="mention" {% if case and case.upcoming_activity == "mention" %}selected{% endif %}>Mention</option>
+              <option value="pretrial" {% if case and case.upcoming_activity == "pretrial" %}selected{% endif %}>Pretrial Conference</option>
+              <option value="interparties" {% if case and case.upcoming_activity == "interparties" %}selected{% endif %}>Interparties Hearing</option>
+              <option value="judgement" {% if case and case.upcoming_activity == "judgement" %}selected{% endif %}>Judgement</option>
+              <option value="ruling" {% if case and case.upcoming_activity == "ruling" %}selected{% endif %}>Ruling</option>
+              <option value="other" {% if case and case.upcoming_activity == "other" %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+          <div class="col-md-6" id="activity_other_div" style="{% if case and case.upcoming_activity == 'other' %}display:block{% else %}display:none{% endif %};">
+            <label class="form-label">Specify Activity</label>
+            <input type="text" name="upcoming_activity_other" class="form-control"
+              value="{% if case %}{{ case.upcoming_activity_other }}{% endif %}"
+              placeholder="Specify the activity...">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Activity Date</label>
+            <input type="date" name="upcoming_activity_date" class="form-control"
+              value="{% if case and case.upcoming_activity_date %}{{ case.upcoming_activity_date|date:'Y-m-d' }}{% endif %}">
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="card p-4 mb-4">
+        <h6 class="fw-bold mb-3" style="color:var(--navy);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;">
+          <i class="fas fa-sticky-note me-2" style="color:var(--gold);"></i>Initial Notes
+        </h6>
+        {{ form.notes }}
+      </div>
+
+      <!-- Actions -->
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="/cases/" class="btn btn-outline-secondary px-4">Cancel</a>
+        <button type="submit" class="btn btn-primary px-5">
+          <i class="fas fa-save me-2"></i>
+          {% if case %}Update Case{% else %}Create Case{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Client mode toggle
+function switchMode(mode) {
+  document.getElementById("client_mode").value = mode;
+  var isNew = mode === "new";
+  document.getElementById("section-existing").style.display = isNew ? "none" : "block";
+  document.getElementById("section-new").style.display = isNew ? "block" : "none";
+  document.getElementById("btn-existing").className = isNew ? "btn btn-sm btn-outline-secondary" : "btn btn-sm";
+  document.getElementById("btn-new").className = isNew ? "btn btn-sm" : "btn btn-sm btn-outline-secondary";
+  if (isNew) {
+    document.getElementById("btn-existing").style.cssText = "border-radius:8px;font-size:0.8rem;";
+    document.getElementById("btn-new").style.cssText = "background:var(--navy);color:white;border-radius:8px;font-size:0.8rem;";
+  } else {
+    document.getElementById("btn-existing").style.cssText = "background:var(--navy);color:white;border-radius:8px;font-size:0.8rem;";
+    document.getElementById("btn-new").style.cssText = "border-radius:8px;font-size:0.8rem;";
+  }
+}
+
+// Court rank other toggle
+document.getElementById("id_court_rank").addEventListener("change", function() {
+  document.getElementById("court_other_div").style.display = this.value === "other" ? "block" : "none";
+});
+
+// Activity other toggle
+document.getElementById("id_upcoming_activity").addEventListener("change", function() {
+  document.getElementById("activity_other_div").style.display = this.value === "other" ? "block" : "none";
+});
+</script>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="fw-bold mb-0">Notifications</h5>
+    <a href="/notifications/read-all/" class="btn btn-outline-secondary btn-sm">Mark All Read</a>
+</div>
+<div class="card">
+    {% for notification in notifications %}
+    <div class="p-3 border-bottom {% if not notification.is_read %}bg-light{% endif %}">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>{% if not notification.is_read %}<span class="badge bg-primary me-2">New</span>{% endif %}{{ notification.message }}</div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small">{{ notification.created_at|date:"d M Y H:i" }}</span>
+                {% if not notification.is_read %}<a href="/notifications/{{ notification.pk }}/read/" class="btn btn-sm btn-outline-primary">Mark Read</a>{% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="p-4 text-center text-muted">No notifications yet</div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+﻿{% extends "base.html" %}
+{% block page_title %}{% if demand_page %}Demand Letters{% else %}Non-Litigation Projects{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h5 class="fw-bold mb-0" style="color:var(--text-primary);">{% if demand_page %}Demand Letters{% else %}Non-Litigation Projects{% endif %}</h5>
+    <p class="text-muted small mb-0">{% if demand_page %}Manage and track all demand letters{% else %}Conveyance, advisory and other non-court matters{% endif %}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button onclick="printNonlitList()" class="btn btn-sm" style="background:#F3F4F6;color:#374151;border:1px solid #E8ECF2;">
+      <i class="fas fa-print me-1"></i>Print List
+    </button>
+    {% if can_create %}
+    {% if demand_page %}<a href="/non-litigation/create/?type=demand_letter" class="btn btn-primary"><i class="fas fa-plus me-2"></i>New Demand Letter</a>{% else %}<button type="button" onclick="openProjectTypeModal()" class="btn btn-primary"><i class="fas fa-plus me-2"></i>New Project</button>{% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div id="print-nonlit-list" style="display:none;">
+  <h1 style="font-size:1.3rem;">{% if demand_page %}Demand Letters{% else %}Non-Litigation Projects{% endif %}</h1>
+  <table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+    <thead><tr>
+      <th>File No.</th><th>Project Title</th><th>Client</th><th>Type</th><th>Dept</th><th>Status</th><th>Date of Instruction</th><th>Deadline</th><th>Staff</th>
+    </tr></thead>
+    <tbody>
+      {% for item in all_items_for_print %}
+      <tr>
+        <td>{{ item.file_number|default:"-" }}</td>
+        <td>{{ item.project_title|default:item.task_brief }}</td>
+        <td>{% if item.client %}{{ item.client.get_full_name }}{% else %}-{% endif %}</td>
+        <td>{% if item.project_type == "other" %}{{ item.project_type_other|default:"-" }}{% else %}{{ item.get_project_type_display }}{% endif %}</td>
+        <td>{{ item.get_department_display }}</td>
+        <td>{{ item.get_status_display }}</td>
+        <td>{% if item.date_of_instruction %}{{ item.date_of_instruction|date:"d M Y" }}{% else %}-{% endif %}</td>
+        <td>{% if item.deadline %}{{ item.deadline|date:"d M Y" }}{% else %}-{% endif %}</td>
+        <td>{% if item.staff_responsible %}{{ item.staff_responsible.get_full_name|default:item.staff_responsible.username }}{% else %}-{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+function printNonlitList() {
+  var content = document.getElementById('print-nonlit-list').innerHTML;
+  var win = window.open('', '_blank');
+  win.document.write('<html><head><title>Non-Litigation Projects</title>');
+  win.document.write('<style>body{font-family:Arial,sans-serif;padding:20px;} table{width:100%;} th,td{border:1px solid #ccc;padding:6px;text-align:left;}</style>');
+  win.document.write('</head><body>' + content + '</body></html>');
+  win.document.close();
+  win.print();
+}
+</script>
+
+<ul class="nav nav-tabs mb-4" style="border-bottom:2px solid var(--border);">
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'open' %}active{% endif %}" href="?tab=open" style="font-size:0.85rem;font-weight:500;border:none;padding:10px 20px;"><i class="fas fa-folder-open me-1"></i>Open <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ open_count }}</span></a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'closed' %}active{% endif %}" href="?tab=closed" style="font-size:0.85rem;font-weight:500;border:none;padding:10px 20px;"><i class="fas fa-folder me-1"></i>Closed <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ closed_count }}</span></a>
+  </li>
+  {% if not demand_page %}<li class="nav-item">
+    <a class="nav-link {% if tab == 'demand_letter' %}active{% endif %}" href="/demand-letters/" style="font-size:0.85rem;font-weight:500;border:none;padding:10px 20px;"><i class="fas fa-file-alt me-1"></i>Demand Letter <span style="background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ demand_letter_count }}</span></a>
+  </li>{% endif %}
+</ul>
+<div class="card p-3 mb-3">
+  <div class="d-flex align-items-center gap-4 flex-wrap">
+    <span style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Key:</span>
+    <div class="d-flex align-items-center gap-2"><span style="width:14px;height:14px;border-radius:3px;background:#FFF3CC;border:1px solid #FFC000;display:inline-block;"></span><span style="font-size:0.78rem;">Open</span></div>
+    <div class="d-flex align-items-center gap-2"><span style="width:14px;height:14px;border-radius:3px;background:#E8F5D0;border:1px solid #92D050;display:inline-block;"></span><span style="font-size:0.78rem;">Closed</span></div>
+    <div class="d-flex align-items-center gap-2"><span style="width:14px;height:14px;border-radius:3px;background:#EEF4FF;border:1px solid #93C5FD;display:inline-block;"></span><span style="font-size:0.78rem;">Execution</span></div>
+    <div class="d-flex align-items-center gap-2"><i class="fas fa-exclamation-triangle" style="color:#FF0000;font-size:0.75rem;"></i><span style="font-size:0.78rem;">Urgent</span></div>
+  </div>
+</div>
+
+<div class="card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end"><input type="hidden" name="tab" value="{{ tab }}">
+    <div class="col-md-5"><label class="form-label">Search</label><input type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="File no., title, or client name..." id="live-search-input"></div>
+    <div class="col-md-2"><label class="form-label">Department</label><select name="department" class="form-select"><option value="">All</option><option value="legal">Legal</option><option value="corp_fin">Corp Finance</option></select></div>
+    <div class="col-md-2"><label class="form-label">Priority</label><select name="priority" class="form-select"><option value="">All</option><option value="urgent">Urgent</option><option value="high">High</option></select></div>
+    <div class="col-md-1"><button type="submit" class="btn btn-primary w-100">Go</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr>
+        <th style="width:24px;"></th>
+        <th>File No.</th>
+        <th>Project Title</th>
+        <th>Client</th>
+        <th>Type</th>
+        <th>Dept</th>
+        <th>Status</th>
+        <th>Date of Instruction</th>
+        <th>Next Meeting</th>
+        <th>Deadline</th>
+        <th>Staff</th>
+      </tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr onclick="window.location='/non-litigation/{{ item.pk }}/'" style="cursor:pointer;{% if item.status == 'open' %}background:rgba(255,243,204,0.4);{% elif item.status == 'closed' %}background:rgba(232,245,208,0.4);{% elif item.status == 'execution' %}background:rgba(219,234,254,0.4);{% endif %}">
+          <td style="padding:12px 8px;">{% if item.priority == 'urgent' or item.is_urgent %}<i class="fas fa-exclamation-triangle" style="color:#FF0000;font-size:0.8rem;"></i>{% elif item.priority == 'high' %}<span style="width:8px;height:8px;border-radius:50%;background:#FFC000;display:inline-block;"></span>{% endif %}</td>
+          <td style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">{{ item.file_number|default:"-" }}</td>
+          <td style="font-size:0.85rem;font-weight:600;color:var(--navy);">{{ item.project_title|default:item.task_brief|truncatechars:25 }}</td>
+          <td style="font-size:0.82rem;color:var(--text-secondary);">{% if item.client %}{{ item.client.get_full_name }}{% else %}-{% endif %}</td>
+          <td style="font-size:0.82rem;color:var(--text-secondary);">{% if item.project_type == "other" %}{{ item.project_type_other|truncatechars:15 }}{% else %}{{ item.get_project_type_display }}{% endif %}</td>
+          <td>{% if item.department == "legal" %}<span style="font-size:0.7rem;padding:2px 7px;border-radius:6px;background:#EEF4FF;color:#1E40AF;">Legal</span>{% elif item.department == "corp_fin" %}<span style="font-size:0.7rem;padding:2px 7px;border-radius:6px;background:#FEF9EE;color:#92400E;">Corp Fin</span>{% else %}<span style="font-size:0.7rem;padding:2px 7px;border-radius:6px;background:#F3F4F6;color:#374151;">Both</span>{% endif %}</td>
+          <td>{% if item.status == "open" %}<span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#FFF3CC;color:#7A5200;border:1px solid #FFC000;">Open</span>{% elif item.status == "closed" %}<span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#E8F5D0;color:#3A6B00;border:1px solid #92D050;">Closed</span>{% elif item.status == "execution" %}<span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#EEF4FF;color:#1E40AF;border:1px solid #93C5FD;">Execution</span>{% endif %}</td>
+          <td style="font-size:0.82rem;color:var(--text-muted);">{% if item.date_of_instruction %}{{ item.date_of_instruction|date:"d M Y" }}{% else %}-{% endif %}</td>
+          <td style="font-size:0.82rem;color:#1E40AF;font-weight:600;">{% if item.next_meeting %}{{ item.next_meeting|date:"d M Y" }}{% else %}-{% endif %}</td>
+          <td style="font-size:0.82rem;color:#CC0000;font-weight:600;">{% if item.application_deadline %}{{ item.application_deadline|date:"d M Y" }}{% else %}-{% endif %}</td>
+          <td style="font-size:0.82rem;color:var(--text-secondary);">{% if item.staff_responsible %}{{ item.staff_responsible.get_full_name|default:item.staff_responsible.username }}{% else %}-{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="text-center py-5 text-muted">
+          <i class="fas fa-briefcase fa-3x mb-3 d-block opacity-25"></i>
+          No non-litigation projects yet
+          {% if can_create %}<br>{% if demand_page %}<a href="/non-litigation/create/?type=demand_letter" class="btn btn-primary btn-sm mt-2">Create First Demand Letter</a>{% else %}<button type="button" onclick="openProjectTypeModal()" class="btn btn-primary btn-sm mt-2">Create First Project</button>{% endif %}{% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+(function() {
+  var input = document.getElementById('live-search-input');
+  if (!input) return;
+  var timer;
+  input.addEventListener('input', function() {
+    clearTimeout(timer);
+    timer = setTimeout(function() {
+      input.form.submit();
+    }, 600);
+  });
+})();
+</script>
+
+<div id="project-type-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:28px;max-width:400px;width:90%;text-align:center;">
+    <h5 class="fw-bold mb-2">What are you creating?</h5>
+    <p class="text-muted small mb-4">Choose the type of project to continue.</p>
+    <div class="d-flex flex-column gap-2">
+      <a href="/non-litigation/create/?type=nonlit" class="btn btn-primary">Non-Litigation Project</a>
+      <a href="/non-litigation/create/?type=demand_letter" class="btn" style="background:#F3F4F6;color:#374151;border:1px solid #E8ECF2;">Demand Letter</a>
+      <button type="button" onclick="closeProjectTypeModal()" class="btn btn-link btn-sm text-muted mt-1">Cancel</button>
+    </div>
+  </div>
+</div>
+<script>
+function openProjectTypeModal() {
+  document.getElementById('project-type-modal').style.display = 'flex';
+}
+function closeProjectTypeModal() {
+  document.getElementById('project-type-modal').style.display = 'none';
+}
+</script>
+{% endblock %}

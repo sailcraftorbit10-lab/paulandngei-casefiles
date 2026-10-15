@@ -1,0 +1,195 @@
+﻿{% extends "base.html" %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <a href="/non-litigation/" style="color:var(--text-secondary);text-decoration:none;"><i class="fas fa-arrow-left"></i></a>
+      <div>
+        <h5 class="fw-bold mb-0">{{ title }}</h5>
+        <p class="text-muted small mb-0">Fill in the project details below</p>
+      </div>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3" style="color:var(--navy);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;"><i class="fas fa-user me-2" style="color:var(--gold);"></i>Client</h6>
+        <div class="d-flex gap-2 mb-3">
+          <button type="button" class="btn btn-sm" id="btn-existing" style="background:var(--navy);color:white;border-radius:8px;font-size:0.8rem;" onclick="switchClientMode('existing')">Select Existing Client</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-new" style="border-radius:8px;font-size:0.8rem;" onclick="switchClientMode('new')">+ New Client</button>
+        </div>
+        <input type="hidden" name="client_mode" id="client_mode" value="existing">
+        <div id="section-existing">
+          <label class="form-label">Select Client</label>
+          <select name="client" class="form-select">
+            <option value="">-- No client --</option>
+            {% for client in clients %}
+            <option value="{{ client.pk }}" {% if item and item.client and item.client.pk == client.pk %}selected{% endif %}>{{ client.get_full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div id="section-new" style="display:none;">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name <span class="text-danger">*</span></label>
+              <input type="text" name="new_client_first_name" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name <span class="text-danger">*</span></label>
+              <input type="text" name="new_client_last_name" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" name="new_client_email" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="text" name="new_client_phone" class="form-control">
+            </div>
+          </div>
+          <div class="alert mt-3 mb-0" style="background:#FEF9EE;border:1px solid #F9D77E;border-radius:9px;font-size:0.8rem;color:#92400E;">
+            <i class="fas fa-info-circle me-1"></i>This client will be automatically added to Client Management.
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3" style="color:var(--navy);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;"><i class="fas fa-briefcase me-2" style="color:var(--gold);"></i>Project Details</h6>
+        <div class="row g-3">
+          {% if project_type_locked %}<input type="hidden" name="locked_type" value="demand_letter">{% endif %}
+          <div class="col-12">
+            <label class="form-label">Project Title <span class="text-danger">*</span></label>
+            <input type="text" name="project_title" class="form-control" required value="{% if item %}{{ item.project_title }}{% endif %}" placeholder="e.g. Sale of Land Kiambu, Demand Letter ABC Company">
+          </div>
+          <div class="col-md-6" {% if project_type_locked %}style="display:none;"{% endif %}>
+            <label class="form-label">Project Type</label>
+            <select name="project_type" id="proj_type" class="form-select" {% if project_type_locked %}disabled{% endif %}>
+              <option value="conveyance" {% if item and item.project_type == "conveyance" %}selected{% endif %}>Conveyance</option>
+              {% if item and item.project_type == "demand_letter" %}<option value="demand_letter" selected>Demand Letter</option>{% endif %}
+              <option value="succession" {% if item and item.project_type == "succession" %}selected{% endif %}>Succession</option>
+              <option value="commercial" {% if item and item.project_type == "commercial" %}selected{% endif %}>Commercial</option>
+              <option value="employment" {% if item and item.project_type == "employment" %}selected{% endif %}>Employment</option>
+              <option value="family" {% if item and item.project_type == "family" %}selected{% endif %}>Family</option>
+              <option value="advisory" {% if item and item.project_type == "advisory" %}selected{% endif %}>Advisory</option>
+              <option value="other" {% if item and item.project_type == "other" %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+          <div class="col-md-6" id="proj_other" style="{% if item and item.project_type == 'other' %}display:block{% else %}display:none{% endif %};">
+            <label class="form-label">Specify Type</label>
+            <input type="text" name="project_type_other" class="form-control" value="{% if item %}{{ item.project_type_other }}{% endif %}" placeholder="Specify project type...">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+              <option value="open" {% if not item or item.status == "open" %}selected{% endif %}>Open</option>
+              <option value="closed" {% if item and item.status == "closed" %}selected{% endif %}>Closed</option>
+              <option value="execution" {% if item and item.status == "execution" %}selected{% endif %}>Execution</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Priority</label>
+            <select name="priority" class="form-select">
+              <option value="low" {% if item and item.priority == "low" %}selected{% endif %}>Low</option>
+              <option value="medium" {% if not item or item.priority == "medium" %}selected{% endif %}>Medium</option>
+              <option value="high" {% if item and item.priority == "high" %}selected{% endif %}>High</option>
+              <option value="urgent" {% if item and item.priority == "urgent" %}selected{% endif %}>Urgent</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Department</label>
+            <select name="department" class="form-select">
+              <option value="legal" {% if not item or item.department == "legal" %}selected{% endif %}>Legal</option>
+              <option value="corp_fin" {% if item and item.department == "corp_fin" %}selected{% endif %}>Corporate Finance</option>
+              <option value="both" {% if item and item.department == "both" %}selected{% endif %}>Both</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Staff Responsible</label>
+            <select name="staff_responsible" class="form-select">
+              <option value="">-- Assign staff --</option>
+              {% for advocate in advocates %}
+              <option value="{{ advocate.pk }}" {% if item and item.staff_responsible and item.staff_responsible.pk == advocate.pk %}selected{% endif %}>{{ advocate.get_full_name|default:advocate.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Task Brief / Description <span class="text-danger">*</span></label>
+            <textarea name="task_brief" class="form-control" rows="3" required>{% if item %}{{ item.task_brief }}{% endif %}</textarea>
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input type="checkbox" name="is_urgent" id="is_urgent" class="form-check-input" {% if item and item.is_urgent %}checked{% endif %}>
+              <label class="form-check-label" for="is_urgent" style="font-size:0.875rem;"><i class="fas fa-exclamation-triangle" style="color:#FF0000;"></i> Mark as Urgent</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3" style="color:var(--navy);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;"><i class="fas fa-calendar me-2" style="color:var(--gold);"></i>Key Dates</h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Date of Instruction</label>
+            <input type="date" name="date_of_instruction" class="form-control" value="{% if item and item.date_of_instruction %}{{ item.date_of_instruction|date:'Y-m-d' }}{% endif %}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Date of Client Meeting</label>
+            <input type="date" name="date_of_client_meeting" class="form-control" value="{% if item and item.date_of_client_meeting %}{{ item.date_of_client_meeting|date:'Y-m-d' }}{% endif %}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Next Meeting</label>
+            <input type="date" name="next_meeting" class="form-control" value="{% if item and item.next_meeting %}{{ item.next_meeting|date:'Y-m-d' }}{% endif %}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Application / Deadline</label>
+            <input type="date" name="application_deadline" class="form-control" value="{% if item and item.application_deadline %}{{ item.application_deadline|date:'Y-m-d' }}{% endif %}">
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-4">
+        <h6 class="fw-bold mb-3" style="color:var(--navy);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;"><i class="fas fa-tasks me-2" style="color:var(--gold);"></i>Progress Notes</h6>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Phase 1 Notes</label>
+            <textarea name="phase_1_notes" class="form-control" rows="2">{% if item %}{{ item.phase_1_notes }}{% endif %}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Phase 2 Notes</label>
+            <textarea name="phase_2_notes" class="form-control" rows="2">{% if item %}{{ item.phase_2_notes }}{% endif %}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Phase 3 Notes</label>
+            <textarea name="phase_3_notes" class="form-control" rows="2">{% if item %}{{ item.phase_3_notes }}{% endif %}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Latest Activity Notes</label>
+            <textarea name="activity_notes" class="form-control" rows="2">{% if item %}{{ item.activity_notes }}{% endif %}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="/non-litigation/" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary px-5">
+          <i class="fas fa-save me-2"></i>Save Project
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function switchClientMode(mode) {
+  document.getElementById("client_mode").value = mode;
+  var isNew = mode === "new";
+  document.getElementById("section-existing").style.display = isNew ? "none" : "block";
+  document.getElementById("section-new").style.display = isNew ? "block" : "none";
+  document.getElementById("btn-existing").style.cssText = isNew ? "border-radius:8px;font-size:0.8rem;" : "background:var(--navy);color:white;border-radius:8px;font-size:0.8rem;";
+  document.getElementById("btn-new").style.cssText = isNew ? "background:var(--navy);color:white;border-radius:8px;font-size:0.8rem;" : "border-radius:8px;font-size:0.8rem;";
+}
+document.getElementById("proj_type").addEventListener("change", function() {
+  document.getElementById("proj_other").style.display = this.value === "other" ? "block" : "none";
+});
+</script>
+{% endblock %}

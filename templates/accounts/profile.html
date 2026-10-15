@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card p-4">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div style="width:56px;height:56px;background:var(--navy);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800;font-size:1.3rem;">
+          {{ request.user.first_name|slice:":1"|default:request.user.username|slice:":1"|upper }}
+        </div>
+        <div>
+          <h5 class="fw-bold mb-0">{{ request.user.get_full_name|default:request.user.username }}</h5>
+          {% if request.user.profile %}
+          <span style="background:var(--gold);color:var(--navy);font-size:0.72rem;padding:2px 10px;border-radius:99px;font-weight:700;">
+            {{ request.user.profile.get_role_display }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="mb-3">
+        <div style="font-size:0.72rem;color:var(--text-muted);">Username</div>
+        <div style="font-size:0.875rem;font-weight:500;">{{ request.user.username }}</div>
+      </div>
+      <div class="mb-3">
+        <div style="font-size:0.72rem;color:var(--text-muted);">Email</div>
+        <div style="font-size:0.875rem;font-weight:500;">{{ request.user.email|default:"-" }}</div>
+      </div>
+      {% if request.user.profile %}
+      <div class="mb-3">
+        <div style="font-size:0.72rem;color:var(--text-muted);">Phone</div>
+        <div style="font-size:0.875rem;font-weight:500;">{{ request.user.profile.phone|default:"-" }}</div>
+      </div>
+      {% endif %}
+      <a href="/accounts/logout/" class="btn mt-2" style="background:#FEE2E2;color:#991B1B;border:none;">
+        <i class="fas fa-sign-out-alt me-2"></i>Sign Out
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paul and Ngei CaseFiles</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  font-family: Inter, sans-serif;
+}
+
+/* LEFT */
+.left {
+  position: relative;
+  background: #2C3E50;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 52px 56px;
+  min-height: 100vh;
+}
+.left-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(13,27,62,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 100% 0%, rgba(13,27,62,0.35) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 50%, rgba(13,27,62,0.8) 0%, transparent 80%);
+}
+.noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+.left-glow {
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(13,27,62,0.08) 0%, transparent 70%);
+  bottom: -100px; left: -100px;
+  animation: glow 8s ease-in-out infinite;
+}
+@keyframes glow {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+.left-top { position: relative; z-index: 2; }
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, #1A365D 0%, #C5A059 100%);
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(13,27,62,0.3);
+}
+.logo-icon i { color: #5C1A1A; font-size: 1rem; }
+.logo-name { font-family: 'Playfair Display', serif; color: white; font-weight: 700; font-size: 1rem; display: block; letter-spacing: 0.01em; }
+.logo-sub { color: rgba(255,255,255,0.28); font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; display: block; margin-top: 2px; }
+
+.left-center { position: relative; z-index: 2; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(13,27,62,0.2);
+  border-radius: 99px;
+  padding: 5px 14px 5px 10px;
+  margin-bottom: 28px;
+}
+.tag-dot { width: 6px; height: 6px; border-radius: 50%; background: #1A365D; animation: blink 2s infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.tag-text { font-size: 0.7rem; color: rgba(13,27,62,0.8); letter-spacing: 0.06em; }
+.headline {
+  font-family: Playfair Display, serif;
+  font-size: 3.2rem;
+  font-weight: 800;
+  color: white;
+  line-height: 1.1;
+  margin-bottom: 24px;
+  letter-spacing: -0.01em;
+}
+.headline em { color: #1A365D; font-style: normal; display: block; }
+.desc {
+  color: rgba(255,255,255,0.38);
+  font-size: 0.9rem;
+  line-height: 1.75;
+  max-width: 360px;
+  font-weight: 300;
+}
+
+.left-bottom { position: relative; z-index: 2; }
+.bottom-line {
+  width: 40px; height: 2px;
+  background: linear-gradient(to right, #1A365D, transparent);
+  border-radius: 99px;
+  margin-bottom: 14px;
+}
+.copyright { font-size: 0.68rem; color: rgba(255,255,255,0.18); letter-spacing: 0.04em; }
+
+/* Decorative lines */
+.deco-lines {
+  position: absolute;
+  top: 0; right: 0;
+  width: 200px; height: 100%;
+  z-index: 1;
+  opacity: 0.04;
+}
+.deco-line {
+  position: absolute;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent, #1A365D, transparent);
+}
+.dl1 { right: 40px; }
+.dl2 { right: 90px; opacity: 0.5; }
+.dl3 { right: 140px; opacity: 0.25; }
+
+/* RIGHT */
+.right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 56px;
+  background: #F8F7F4;
+  position: relative;
+}
+.right::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 15%; bottom: 15%;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, #DDD8CF 30%, #DDD8CF 70%, transparent);
+}
+
+.form-box { width: 100%; max-width: 360px; }
+
+.form-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.eyebrow-dash { width: 28px; height: 1.5px; background: #1A365D; }
+.eyebrow-label { font-size: 0.68rem; font-weight: 600; color: #1A365D; letter-spacing: 0.14em; text-transform: uppercase; }
+
+.form-title {
+  font-family: Playfair Display, serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #1A365D;
+  line-height: 1.15;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+.form-sub {
+  color: #A0A0A0;
+  font-size: 0.855rem;
+  margin-bottom: 44px;
+  font-weight: 300;
+}
+
+.field-group { margin-bottom: 20px; }
+.field-group label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #6B7280;
+  margin-bottom: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.field-inner { position: relative; }
+.field-inner input {
+  width: 100%;
+  padding: 14px 48px 14px 16px;
+  background: white;
+  border: 1.5px solid #E8E4DC;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #1A365D;
+  font-family: Inter, sans-serif;
+  outline: none;
+  transition: all 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.field-inner input:focus {
+  border-color: #1A365D;
+  box-shadow: 0 0 0 3px rgba(13,27,62,0.12), 0 1px 4px rgba(0,0,0,0.04);
+}
+.field-inner input::placeholder { color: #C8C4BC; font-weight: 300; }
+.f-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #C8C4BC;
+  font-size: 0.82rem;
+  pointer-events: none;
+  transition: color 0.2s;
+}
+.field-inner input:focus ~ .f-icon { color: #1A365D; }
+.pw-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #C8C4BC;
+  cursor: pointer;
+  font-size: 0.82rem;
+  padding: 4px;
+  transition: color 0.2s;
+}
+.pw-btn:hover { color: #1A365D; }
+
+.error-alert {
+  background: #FFF5F5;
+  border: 1px solid #FED7D7;
+  border-left: 3px solid #F56565;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #C53030;
+  font-size: 0.82rem;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 15px 20px;
+  background: #1A365D;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: Inter, sans-serif;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+  letter-spacing: 0.02em;
+}
+.btn-submit:hover {
+  background: #162444;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(13,27,62,0.22);
+}
+.btn-submit .btn-arrow {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  background: rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem;
+  transition: background 0.2s;
+}
+.btn-submit:hover .btn-arrow { background: rgba(13,27,62,0.25); }
+
+.form-footer {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #EAE6DF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-note { font-size: 0.68rem; color: #C8C4BC; }
+.secure-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
+  color: #6B7280;
+}
+
+@media (max-width: 768px) {
+  body { grid-template-columns: 1fr; }
+  .left { display: none; }
+  .right { padding: 40px 24px; }
+  .right::before { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="left">
+  <div class="left-bg"></div>
+  <div class="noise"></div>
+  <div class="left-glow"></div>
+  <div class="deco-lines">
+    <div class="deco-line dl1"></div>
+    <div class="deco-line dl2"></div>
+    <div class="deco-line dl3"></div>
+  </div>
+
+  <div class="left-top">
+    <div class="logo">
+      <img src="/static/firm_logo.svg" alt="Paul and Ngei Advocates" style="height:60px;object-fit:contain;object-position:left;">
+    </div>
+  </div>
+
+  <div class="left-center">
+    <div class="tag">
+      <div class="tag-dot"></div>
+      <span class="tag-text">Advocates - Case Management</span>
+    </div>
+    <div class="headline">
+      Paul and Ngei<br><em>Advocates</em>
+    </div>
+    <p class="desc">
+      Paul and Ngei Advocates, Tourism Fund Building, Valley Road, Nairobi.
+    </p>
+  </div>
+
+  <div class="left-bottom">
+    <div class="bottom-line"></div>
+    <div class="copyright">2026 Paul and Ngei Advocates. Confidential.</div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="form-box">
+    <div class="form-eyebrow">
+      <div class="eyebrow-dash"></div>
+      <span class="eyebrow-label">Secure Portal</span>
+    </div>
+
+    <h1 class="form-title">Sign in to<br>CaseFiles</h1>
+    <p class="form-sub">Enter your credentials to continue</p>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="error-alert">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field-group">
+        <label>Username</label>
+        <div class="field-inner">
+          <input type="text" name="username" placeholder="Enter your username" autofocus required autocomplete="username">
+          <i class="fas fa-user f-icon"></i>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <div class="field-inner">
+          <input type="password" name="password" id="pwd" placeholder="Enter your password" required autocomplete="current-password">
+          <button type="button" class="pw-btn" id="pwToggle">
+            <i class="fas fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+      </div>
+      <div style="text-align:right;margin-bottom:4px;">
+        <a href="/accounts/password-reset/" style="font-size:0.78rem;color:#1A365D;text-decoration:none;">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn-submit">
+        Sign In
+        <div class="btn-arrow"><i class="fas fa-arrow-right"></i></div>
+      </button>
+    </form>
+
+    <div class="form-footer">
+      <span class="footer-note">Paul and Ngei CaseFiles v1.0</span>
+      <div class="secure-pill">
+        <i class="fas fa-lock" style="font-size:0.65rem;color:#1A365D;"></i>
+        SSL Encrypted
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('pwToggle').addEventListener('click', function() {
+  var f = document.getElementById('pwd');
+  var i = document.getElementById('eyeIcon');
+  if (f.type === 'password') {
+    f.type = 'text';
+    i.className = 'fas fa-eye-slash';
+  } else {
+    f.type = 'password';
+    i.className = 'fas fa-eye';
+  }
+});
+</script>
+</body>
+</html>

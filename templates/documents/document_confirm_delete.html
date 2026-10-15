@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block page_title %}Delete Document{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <div class="card p-4 text-center">
+      <div style="width:60px;height:60px;background:#FEE2E2;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+        <i class="fas fa-trash" style="color:#991B1B;font-size:1.3rem;"></i>
+      </div>
+      <h5 class="fw-bold mb-2">Delete Document?</h5>
+      <p class="fw-bold" style="color:var(--navy);">{{ document.title }}</p>
+      <p class="text-muted small mb-4">This action cannot be undone.</p>
+      <form method="post" class="d-flex gap-2 justify-content-center">
+        {% csrf_token %}
+        <a href="/cases/{{ document.case.pk }}/" class="btn btn-outline-secondary px-4">Cancel</a>
+        <button type="submit" class="btn px-4" style="background:#991B1B;color:white;border:none;">Yes, Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

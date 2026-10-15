@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block page_title %}Edit User{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <a href="/accounts/users/" style="color:var(--text-secondary);text-decoration:none;">
+        <i class="fas fa-arrow-left"></i>
+      </a>
+      <div>
+        <h5 class="fw-bold mb-0">Edit User</h5>
+        <p class="text-muted small mb-0">Update user details and role</p>
+      </div>
+    </div>
+    <div class="card p-4">
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">First Name</label>
+            <input type="text" name="first_name" value="{{ u.first_name }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Last Name</label>
+            <input type="text" name="last_name" value="{{ u.last_name }}" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" value="{{ u.email }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Role</label>
+            <select name="role" class="form-select">
+              {% for value, label in roles %}
+              <option value="{{ value }}" {% if u.profile.role == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" value="{{ u.profile.phone }}" class="form-control">
+          </div>
+          <div class="col-12">
+            <hr>
+            <label class="form-label">{% if is_self_edit %}Change Password{% else %}Reset Password{% endif %} <span class="text-muted small">(leave blank to keep current password)</span></label>
+            {% if is_self_edit %}
+            <div class="input-group mb-2">
+              <input type="password" name="current_password" id="id_current_password" class="form-control" autocomplete="current-password" placeholder="Current password (required to change password)">
+              <button type="button" class="btn btn-outline-secondary toggle-pw" data-target="id_current_password"><i class="fas fa-eye"></i></button>
+            </div>
+            {% endif %}
+            <div class="input-group mb-2">
+              <input type="password" name="new_password" id="id_new_password" class="form-control" autocomplete="new-password" placeholder="New password">
+              <button type="button" class="btn btn-outline-secondary toggle-pw" data-target="id_new_password"><i class="fas fa-eye"></i></button>
+            </div>
+            <div class="input-group">
+              <input type="password" name="confirm_password" id="id_confirm_password" class="form-control" autocomplete="new-password" placeholder="Confirm new password">
+              <button type="button" class="btn btn-outline-secondary toggle-pw" data-target="id_confirm_password"><i class="fas fa-eye"></i></button>
+            </div>
+            <div class="form-text">Must be at least 8 characters, with uppercase, lowercase, number, and special character.</div>
+          </div>
+        </div>
+        <script>
+        document.querySelectorAll('.toggle-pw').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var input = document.getElementById(btn.getAttribute('data-target'));
+            var icon = btn.querySelector('i');
+            if (input.type === 'password') {
+              input.type = 'text';
+              icon.classList.remove('fa-eye');
+              icon.classList.add('fa-eye-slash');
+            } else {
+              input.type = 'password';
+              icon.classList.remove('fa-eye-slash');
+              icon.classList.add('fa-eye');
+            }
+          });
+        });
+        </script>
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-danger mt-3">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        <div class="d-flex gap-2 justify-content-end mt-4">
+          <a href="/accounts/users/" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="fas fa-save me-2"></i>Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

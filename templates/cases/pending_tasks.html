@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block page_title %}Pending Tasks{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h5 class="fw-bold mb-0" style="color:var(--text-primary);">Pending Tasks</h5>
+    <p class="text-muted small mb-0">Deadlines from litigation and non-litigation matters</p>
+  </div>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th style="width:40px;"></th>
+          <th>Matter</th>
+          <th>Description</th>
+          <th>Deadline</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr style="{% if t.is_overdue %}background:rgba(254,226,226,0.4);{% endif %}">
+          <td>
+            <form method="post" action="{% if t.type == 'activity' %}/cases/tasks/activity/{{ t.id }}/toggle/{% elif t.type == 'note' %}/cases/tasks/note/{{ t.id }}/toggle/{% else %}/cases/tasks/task/{{ t.id }}/toggle/{% endif %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-secondary" style="border-radius:6px;width:28px;height:28px;padding:0;" title="Mark as done">
+                <i class="fas fa-check" style="font-size:0.7rem;"></i>
+              </button>
+            </form>
+          </td>
+          <td><a href="{{ t.url }}" style="color:var(--navy);font-weight:600;font-size:0.85rem;text-decoration:none;">{{ t.label }}</a></td>
+          <td style="font-size:0.85rem;color:var(--text-secondary);">{{ t.description|truncatechars:60 }}</td>
+          <td style="font-size:0.85rem;{% if t.is_overdue %}color:#991B1B;font-weight:700;{% else %}color:var(--text-muted);{% endif %}">
+            {{ t.deadline|date:"d M Y" }}{% if t.is_overdue %} <span class="badge" style="background:#FEE2E2;color:#991B1B;font-size:0.65rem;">Overdue</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="text-center text-muted py-4">No pending tasks. Everything is up to date.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

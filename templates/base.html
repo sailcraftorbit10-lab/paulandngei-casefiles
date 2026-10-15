@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Paul and Ngei CaseFiles{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#1A365D; --navy-light:#2a4a7f; --gold:#C5A059; --bg:#F4F6FA; --card-bg:#ffffff; --border:#E8ECF2; --text-primary:#374151; --text-secondary:#6B7280; --text-muted:#9CA3AF; --shadow:0 1px 3px rgba(13,27,62,0.08),0 4px 12px rgba(13,27,62,0.04); --shadow-hover:0 4px 16px rgba(13,27,62,0.14); }
+[data-theme="dark"] { --bg:#0f1117; --card-bg:#1a1f2e; --border:#2a3045; --text-primary:#e8ecf4; --text-secondary:#8892a4; --text-muted:#5a6475; }
+* { font-family:'DM Sans',sans-serif; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text-primary); transition:background 0.3s,color 0.3s; margin:0; }
+.sidebar { width:256px; background:var(--navy); height:100vh; position:fixed; top:0; left:0; z-index:200; display:flex; flex-direction:column; overflow:hidden; }
+.sidebar-brand { padding:22px 20px 18px; border-bottom:1px solid rgba(255,255,255,0.07); display:flex; align-items:center; gap:12px; text-decoration:none; flex-shrink:0; }
+.brand-icon { width:38px; height:38px; background:var(--gold); border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.brand-icon i { color:var(--navy); font-size:1rem; }
+.brand-text .name { color:var(--gold); font-weight:700; font-size:0.95rem; display:block; }
+.brand-text .sub { color:rgba(255,255,255,0.35); font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase; display:block; margin-top:1px; }
+.sidebar-nav { flex:1; overflow-y:auto; overflow-x:hidden; padding-bottom:8px; }
+.sidebar-nav::-webkit-scrollbar { width:4px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:99px; }
+.nav-section-label { padding:16px 20px 6px; color:rgba(255,255,255,0.25); font-size:0.62rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; }
+.nav-item-link { display:flex; align-items:center; gap:10px; padding:9px 14px; margin:1px 8px; border-radius:9px; color:rgba(255,255,255,0.55); text-decoration:none; font-size:0.855rem; font-weight:450; transition:all 0.18s ease; position:relative; }
+.nav-item-link i { width:20px; text-align:center; font-size:0.85rem; flex-shrink:0; }
+.nav-item-link:hover { color:rgba(255,255,255,0.9); background:rgba(255,255,255,0.06); }
+.nav-item-link.active { color:white; background:rgba(201,168,76,0.18); font-weight:500; }
+.nav-item-link.active::before { content:''; position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:3px; height:60%; background:#1A365D; border-radius:99px; }
+.nav-divider { border-color:rgba(255,255,255,0.07); margin:8px 16px; }
+.sidebar-footer { flex-shrink:0; padding:14px; border-top:1px solid rgba(255,255,255,0.07); background:var(--navy); }
+.user-pill { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.05); margin-bottom:4px; }
+.user-avatar { width:34px; height:34px; background:#1A365D; border-radius:9px; display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:0.8rem; flex-shrink:0; }
+.user-info .name { color:rgba(255,255,255,0.85); font-size:0.8rem; font-weight:600; display:block; }
+.user-info .role-tag { color:#C9A0A0; font-size:0.65rem; text-transform:capitalize; display:block; }
+.main-content { margin-left:256px; min-height:100vh; }
+.topbar { background:var(--card-bg); border-bottom:1px solid var(--border); padding:0 28px; height:58px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+.topbar-left .page-title { font-size:1rem; font-weight:600; color:var(--text-primary); }
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.icon-btn { width:36px; height:36px; border-radius:9px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-secondary); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.18s; position:relative; text-decoration:none; }
+.icon-btn:hover { background:#1A365D; color:white; border-color:#1A365D; }
+.icon-btn .dot { position:absolute; top:6px; right:6px; width:7px; height:7px; background:#EF4444; border-radius:50%; border:1.5px solid var(--card-bg); }
+.content-area { padding:26px 28px; }
+.notif-dropdown { position:absolute; top:calc(100% + 8px); right:0; width:320px; background:var(--card-bg); border:1px solid var(--border); border-radius:14px; box-shadow:0 8px 30px rgba(13,27,62,0.15); display:none; z-index:999; overflow:hidden; }
+.notif-dropdown.show { display:block; }
+.notif-header { padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.notif-header span { font-size:0.82rem; font-weight:600; color:var(--text-primary); }
+.notif-header a { font-size:0.72rem; color:var(--gold); text-decoration:none; }
+.notif-item { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; gap:10px; transition:background 0.15s; }
+.notif-item:hover { background:var(--bg); }
+.notif-item:last-child { border-bottom:none; }
+.notif-dot { width:8px; height:8px; border-radius:50%; background:var(--gold); flex-shrink:0; margin-top:6px; }
+.notif-dot.read { background:var(--border); }
+.notif-msg { font-size:0.78rem; color:var(--text-primary); line-height:1.4; }
+.notif-time { font-size:0.68rem; color:var(--text-muted); margin-top:3px; }
+.notif-empty { padding:28px 16px; text-align:center; color:var(--text-muted); font-size:0.82rem; }
+.cal-dropdown { position:absolute; top:calc(100% + 8px); right:0; width:320px; background:var(--card-bg); border:1px solid var(--border); border-radius:14px; box-shadow:0 8px 30px rgba(13,27,62,0.15); display:none; z-index:999; overflow:hidden; }
+.cal-dropdown.show { display:block; }
+.card { background:var(--card-bg); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); }
+.badge-open { background:#FFF3CC; color:#7A5200; border:1px solid #FFC000; }
+.badge-closed { background:#E8F5D0; color:#3A6B00; border:1px solid #92D050; }
+.badge-pending { background:#FFE0E0; color:#990000; border:1px solid #FF0000; }
+.badge-won { background:#E8F5D0; color:#3A6B00; border:1px solid #92D050; }
+.badge-lost { background:#FFE0E0; color:#990000; border:1px solid #FF0000; }
+.badge-urgent { background:#FFE0E0; color:#990000; border:1px solid #FF0000; }
+.badge-high { background:#FEF3C7; color:#92400E; }
+.badge-medium { background:#DBEAFE; color:#1E40AF; }
+.badge-low { background:#F3F4F6; color:#374151; }
+.badge-execution { background:#EEF4FF; color:#1E40AF; border:1px solid #93C5FD; }
+.btn-primary { background:#1A365D; border-color:#1A365D; border-radius:9px; font-size:0.855rem; font-weight:500; }
+.btn-primary:hover { background:#2a4a7f; border-color:#2a4a7f; }
+.btn-outline-secondary { border-radius:9px; font-size:0.855rem; }
+.form-control,.form-select { border-radius:9px; border-color:var(--border); background:var(--card-bg); color:var(--text-primary); padding:9px 13px; font-size:0.875rem; }
+.form-control:focus,.form-select:focus { border-color:#1A365D; box-shadow:0 0 0 3px rgba(13,27,62,0.08); background:var(--card-bg); color:var(--text-primary); }
+.form-label { font-size:0.8rem; font-weight:600; color:var(--text-secondary); margin-bottom:5px; }
+.table { font-size:0.86rem; color:var(--text-primary); }
+.table th { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); font-weight:600; border:none; padding:10px 14px; background:var(--bg); }
+.table td { padding:12px 14px; border-color:var(--border); vertical-align:middle; }
+.table tbody tr { cursor:pointer; transition:background 0.15s; }
+.table tbody tr:hover td { background:var(--bg); }
+.alert { border-radius:10px; border:none; font-size:0.875rem; }
+.alert-info { background:#EEF4FF; color:#1E40AF; }
+.alert-success { background:#D1FAE5; color:#065F46; }
+.alert-danger { background:#FEE2E2; color:#991B1B; }
+.alert-warning { background:#FEF3C7; color:#92400E; }
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:99px; }
+@media (max-width:768px) { .sidebar { transform:translateX(-256px); transition:transform 0.25s; } .sidebar.open { transform:translateX(0); } .main-content { margin-left:0; } }
+</style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <a class="sidebar-brand" href="/" style="padding:12px 16px;">
+    <img src="/static/firm_logo.svg" alt="Paul and Ngei Advocates" style="width:100%;max-height:56px;object-fit:contain;object-position:left center;">
+  </a>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="/" class="nav-item-link {% if request.path == '/' %}active{% endif %}"><i class="fas fa-home"></i> Dashboard</a>
+    <!-- Litigation Projects Dropdown -->
+    <div>
+      <a href="/cases/" class="nav-item-link {% if '/cases/' in request.path and '/non-litigation/' not in request.path %}active{% endif %}"
+        onclick="toggleLitDropdown(event)"
+        style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <i class="fas fa-balance-scale"></i> Litigation Projects
+        </div>
+        <i class="fas fa-chevron-down" id="lit-chevron" style="font-size:0.65rem;transition:transform 0.2s;"></i>
+      </a>
+      <div id="lit-dropdown" style="display:{% if '/cases/' in request.path and '/non-litigation/' not in request.path %}block{% else %}none{% endif %};">
+        <a href="/cases/?status=open" class="nav-item-link {% if request.GET.status == 'open' or not request.GET.status %}active{% endif %}"
+          style="padding-left:36px;font-size:0.8rem;">
+          <span style="width:8px;height:8px;border-radius:50%;background:#FFC000;display:inline-block;margin-right:6px;"></span>Open
+        </a>
+        <a href="/cases/?status=closed" class="nav-item-link {% if request.GET.status == 'closed' %}active{% endif %}"
+          style="padding-left:36px;font-size:0.8rem;">
+          <span style="width:8px;height:8px;border-radius:50%;background:#92D050;display:inline-block;margin-right:6px;"></span>Closed
+        </a>
+        <a href="/cases/?status=execution" class="nav-item-link {% if request.GET.status == 'execution' %}active{% endif %}"
+          style="padding-left:36px;font-size:0.8rem;">
+          <span style="width:8px;height:8px;border-radius:50%;background:#93C5FD;display:inline-block;margin-right:6px;"></span>Execution
+        </a>
+      </div>
+    </div>
+    <div>
+      <a href="/non-litigation/" class="nav-item-link {% if '/non-litigation/' in request.path %}active{% endif %}"
+        onclick="toggleNonLitDropdown(event)" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <i class="fas fa-briefcase"></i> Non-Litigation
+        </div>
+        <i class="fas fa-chevron-down" id="nonlit-chevron" style="font-size:0.65rem;transition:transform 0.2s;"></i>
+      </a>
+      <div id="nonlit-dropdown" style="display:{% if '/non-litigation/' in request.path %}block{% else %}none{% endif %};">
+        <a href="/non-litigation/?tab=open" class="nav-item-link" style="padding-left:36px;font-size:0.8rem;">
+          <span style="width:8px;height:8px;border-radius:50%;background:#FFC000;display:inline-block;margin-right:6px;"></span>Open
+        </a>
+        <a href="/non-litigation/?tab=closed" class="nav-item-link" style="padding-left:36px;font-size:0.8rem;">
+          <span style="width:8px;height:8px;border-radius:50%;background:#92D050;display:inline-block;margin-right:6px;"></span>Closed
+        </a>
+      </div>
+    </div>
+    <div>
+      <a href="/demand-letters/" class="nav-item-link {% if '/demand-letters/' in request.path %}active{% endif %}">
+        <i class="fas fa-file-alt"></i> Demand Letters
+      </a>
+      <div style="display:{% if '/demand-letters/' in request.path %}block{% else %}none{% endif %};">
+        <a href="/demand-letters/?tab=open" class="nav-item-link" style="padding-left:36px;font-size:0.8rem;">
+          <span style="width:8px;height:8px;border-radius:50%;background:#FFC000;display:inline-block;margin-right:6px;"></span>Open
+        </a>
+        <a href="/demand-letters/?tab=closed" class="nav-item-link" style="padding-left:36px;font-size:0.8rem;">
+          <span style="width:8px;height:8px;border-radius:50%;background:#92D050;display:inline-block;margin-right:6px;"></span>Closed
+        </a>
+      </div>
+    </div>
+    <a href="/clients/" class="nav-item-link {% if '/clients/' in request.path %}active{% endif %}"><i class="fas fa-users"></i> Clients</a>
+    <div>
+      <a href="/documents/" class="nav-item-link {% if '/documents/' in request.path %}active{% endif %}"
+        onclick="toggleDocsDropdown(event)" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <i class="fas fa-file-alt"></i> Documents
+        </div>
+        <i class="fas fa-chevron-down" id="docs-chevron" style="font-size:0.65rem;transition:transform 0.2s;"></i>
+      </a>
+      <div id="docs-dropdown" style="display:{% if '/documents/' in request.path %}block{% else %}none{% endif %};">
+        <a href="/documents/" class="nav-item-link {% if '/documents/' in request.path and not request.GET.type and '/documents/firm/' not in request.path %}active{% endif %}"
+          style="padding-left:36px;font-size:0.8rem;">All Documents</a>
+        <a href="/documents/?type=litigation" class="nav-item-link {% if request.GET.type == 'litigation' %}active{% endif %}"
+          style="padding-left:36px;font-size:0.8rem;">Litigation Documents</a>
+        <a href="/documents/?type=nonlitigation" class="nav-item-link {% if request.GET.type == 'nonlitigation' %}active{% endif %}"
+          style="padding-left:36px;font-size:0.8rem;">Non-Litigation Documents</a>
+        {% if request.user.profile.role == "admin" %}
+        <a href="/documents/firm/" class="nav-item-link {% if '/documents/firm/' in request.path %}active{% endif %}"
+          style="padding-left:36px;font-size:0.8rem;"><i class="fas fa-lock" style="font-size:0.7rem;margin-right:4px;"></i>Firm Documents</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="nav-section-label">Activity</div>
+    <a href="/calendar/" class="nav-item-link {% if '/calendar/' in request.path %}active{% endif %}"><i class="fas fa-calendar-alt"></i> Calendar</a>
+    <a href="/cases/tasks/" class="nav-item-link {% if '/cases/tasks/' in request.path %}active{% endif %}"><i class="fas fa-check-square"></i> Pending Tasks</a>
+    <a href="/cases/notices/" class="nav-item-link {% if '/cases/notices/' in request.path %}active{% endif %}"><i class="fas fa-bell"></i> Notices</a>
+    <a href="/activity/submissions/" class="nav-item-link {% if 'submissions' in request.path %}active{% endif %}"><i class="fas fa-file-alt"></i> Submissions</a>
+    <a href="/activity/responses/" class="nav-item-link {% if 'responses' in request.path %}active{% endif %}"><i class="fas fa-reply"></i> Responses</a>
+    <a href="/activity/client-meeting/" class="nav-item-link {% if 'client-meeting' in request.path %}active{% endif %}"><i class="fas fa-handshake"></i> Client Meeting</a>
+    <a href="/activity/consultation/" class="nav-item-link {% if 'consultation' in request.path %}active{% endif %}"><i class="fas fa-comments"></i> Consultation Meeting</a>
+    <a href="/notifications/" class="nav-item-link {% if '/notifications/' in request.path %}active{% endif %}"><i class="fas fa-bell"></i> Notifications</a>
+    {% if request.user.is_authenticated %}
+    {% with role=request.user.profile.role %}
+    {% if role == "admin" or role == "partner" %}
+    <div class="nav-section-label">Management</div>
+    <a href="/accounts/users/" class="nav-item-link {% if '/accounts/users/' in request.path %}active{% endif %}"><i class="fas fa-user-cog"></i> Users</a>
+    {% endif %}
+    {% if role == "admin" %}
+    {% endif %}
+    {% endwith %}
+    {% endif %}
+  </div>
+  <div class="sidebar-footer">
+    {% if request.user.is_authenticated %}
+    <div class="user-pill">
+      <div class="user-avatar">{% with name=request.user.get_full_name %}{% if name %}{{ name|slice:":1"|upper }}{% else %}{{ request.user.username|slice:":1"|upper }}{% endif %}{% endwith %}</div>
+      <div class="user-info">
+        <span class="name">{% with name=request.user.get_full_name %}{% if name %}{{ name }}{% else %}{{ request.user.username }}{% endif %}{% endwith %}</span>
+        <span class="role-tag">{% if request.user.profile %}{{ request.user.profile.get_role_display }}{% endif %}</span>
+      </div>
+    </div>
+    <a href="/accounts/logout/" class="nav-item-link" style="color:#EF4444;margin-top:4px;"><i class="fas fa-sign-out-alt"></i> Sign out</a>
+    {% endif %}
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07);text-align:center;">
+      <span style="font-size:0.6rem;color:rgba(255,255,255,0.2);letter-spacing:0.04em;">&#169; 2026 Sailcraft Orbit. All rights reserved.</span>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="topbar">
+    <div class="topbar-left d-flex align-items-center gap-2">
+      <button class="icon-btn d-md-none" onclick="document.getElementById('sidebar').classList.toggle('open')">
+        <i class="fas fa-bars" style="font-size:0.85rem;"></i>
+      </button>
+      <span class="page-title">{% block page_title %}Dashboard{% endblock %}</span>
+    </div>
+    <div class="topbar-right">
+
+      <!-- Dark mode -->
+      <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle dark mode">
+        <i class="fas fa-moon" style="font-size:0.8rem;"></i>
+      </button>
+
+      <!-- Calendar popup -->
+      <div style="position:relative;">
+        <button class="icon-btn" onclick="toggleCal()" id="cal-btn" title="Calendar">
+          <i class="fas fa-calendar-alt" style="font-size:0.8rem;"></i>
+        </button>
+        <div class="cal-dropdown" id="cal-dropdown" onclick="event.stopPropagation()">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button onclick="calChangeMonth(-1)" style="background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:0.8rem;padding:2px 6px;"><i class="fas fa-chevron-left"></i></button>
+              <span id="cal-month-label" style="font-size:0.82rem;font-weight:600;color:var(--text-primary);min-width:110px;text-align:center;"></span>
+              <button onclick="calChangeMonth(1)" style="background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:0.8rem;padding:2px 6px;"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <a href="/calendar/" style="font-size:0.72rem;color:var(--gold);text-decoration:none;font-weight:600;">Full Calendar</a>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);padding:8px 10px 4px;">
+            <div style="text-align:center;font-size:0.6rem;font-weight:700;color:var(--text-muted);">S</div>
+            <div style="text-align:center;font-size:0.6rem;font-weight:700;color:var(--text-muted);">M</div>
+            <div style="text-align:center;font-size:0.6rem;font-weight:700;color:var(--text-muted);">T</div>
+            <div style="text-align:center;font-size:0.6rem;font-weight:700;color:var(--text-muted);">W</div>
+            <div style="text-align:center;font-size:0.6rem;font-weight:700;color:var(--text-muted);">T</div>
+            <div style="text-align:center;font-size:0.6rem;font-weight:700;color:var(--text-muted);">F</div>
+            <div style="text-align:center;font-size:0.6rem;font-weight:700;color:var(--text-muted);">S</div>
+          </div>
+          <div id="cal-mini-grid" style="display:grid;grid-template-columns:repeat(7,1fr);padding:0 10px 8px;gap:2px;"></div>
+          <div style="border-top:1px solid var(--border);padding:10px 14px;max-height:180px;overflow-y:auto;" id="cal-events-list">
+            <div style="font-size:0.75rem;color:var(--text-muted);text-align:center;padding:8px 0;">Click a date to see events</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div style="position:relative;">
+        <button class="icon-btn" onclick="toggleNotif()" id="notif-btn">
+          <i class="fas fa-bell" style="font-size:0.8rem;"></i>
+          <span class="dot" id="notif-dot" style="display:none;"></span>
+        </button>
+        <div class="notif-dropdown" id="notif-dropdown">
+          <div class="notif-header">
+            <span>Notifications</span>
+            <a href="/notifications/">View all</a>
+          </div>
+          <div id="notif-list">
+            <div class="notif-empty"><i class="fas fa-bell-slash mb-2 d-block" style="font-size:1.5rem;opacity:0.3;"></i>No new notifications</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User info -->
+      {% if request.user.is_authenticated %}
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 10px;background:var(--bg);border-radius:9px;border:1px solid var(--border);">
+        <div style="width:26px;height:26px;background:var(--navy);border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;font-size:0.72rem;">
+          {% with name=request.user.get_full_name %}{% if name %}{{ name|slice:":1"|upper }}{% else %}{{ request.user.username|slice:":1"|upper }}{% endif %}{% endwith %}
+        </div>
+        <span style="font-size:0.78rem;font-weight:500;color:var(--text-primary);">
+          {% with name=request.user.get_full_name %}{% if name %}{{ name }}{% else %}{{ request.user.username }}{% endif %}{% endwith %}
+        </span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="content-area">
+    {% block messages %}
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3">
+      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endblock %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Non-Litigation dropdown toggle
+function toggleNonLitDropdown(e) {
+  e.preventDefault();
+  var dropdown = document.getElementById('nonlit-dropdown');
+  var chevron = document.getElementById('nonlit-chevron');
+  if (dropdown.style.display === 'none') {
+    dropdown.style.display = 'block';
+    chevron.style.transform = 'rotate(180deg)';
+    window.location.href = '/non-litigation/';
+  } else {
+    dropdown.style.display = 'none';
+    chevron.style.transform = 'rotate(0deg)';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  var nonlitDropdown = document.getElementById('nonlit-dropdown');
+  var nonlitChevron = document.getElementById('nonlit-chevron');
+  if (nonlitDropdown && nonlitDropdown.style.display === 'block') {
+    nonlitChevron.style.transform = 'rotate(180deg)';
+  }
+});
+
+// Litigation dropdown toggle
+function toggleLitDropdown(e) {
+  var dropdown = document.getElementById('lit-dropdown');
+  var chevron = document.getElementById('lit-chevron');
+  if (dropdown.style.display === 'none') {
+    dropdown.style.display = 'block';
+    chevron.style.transform = 'rotate(180deg)';
+  } else {
+    dropdown.style.display = 'none';
+    chevron.style.transform = 'rotate(0deg)';
+  }
+}
+
+// Keep dropdown open and rotate chevron if on cases page
+document.addEventListener('DOMContentLoaded', function() {
+  var dropdown = document.getElementById('lit-dropdown');
+  var chevron = document.getElementById('lit-chevron');
+  if (dropdown && dropdown.style.display === 'block') {
+    chevron.style.transform = 'rotate(180deg)';
+  }
+});
+
+// Dark mode
+function toggleTheme() {
+  var html = document.documentElement;
+  var isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-btn').innerHTML = isDark ? '<i class="fas fa-moon" style="font-size:0.8rem;"></i>' : '<i class="fas fa-sun" style="font-size:0.8rem;"></i>';
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+var saved = localStorage.getItem('theme');
+if (saved === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  var btn = document.getElementById('theme-btn');
+  if (btn) btn.innerHTML = '<i class="fas fa-sun" style="font-size:0.8rem;"></i>';
+}
+
+// Notifications
+function toggleNotif() { document.getElementById('notif-dropdown').classList.toggle('show'); }
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#notif-btn') && !e.target.closest('#notif-dropdown')) document.getElementById('notif-dropdown').classList.remove('show');
+  if (!e.target.closest('#cal-btn') && !e.target.closest('#cal-dropdown')) {
+    document.getElementById('cal-dropdown').classList.remove('show');
+  }
+});
+async function loadNotifs() {
+  try {
+    var res = await fetch('/notifications/api/recent/');
+    if (!res.ok) return;
+    var data = await res.json();
+    var list = document.getElementById('notif-list');
+    var dot = document.getElementById('notif-dot');
+    if (!data.notifications || data.notifications.length === 0) return;
+    var unread = data.notifications.filter(function(n) { return !n.is_read; });
+    if (unread.length > 0) dot.style.display = 'block';
+    list.innerHTML = data.notifications.map(function(n) {
+      return '<div class="notif-item"><div class="notif-dot ' + (n.is_read ? 'read' : '') + '"></div><div><div class="notif-msg">' + n.message + '</div><div class="notif-time">' + n.created_at + '</div></div></div>';
+    }).join('');
+  } catch(e) {}
+}
+loadNotifs();
+
+// Calendar
+var calDate = new Date();
+var calSelected = null;
+var calEvents = [];
+
+function toggleCal() {
+  var dd = document.getElementById('cal-dropdown');
+  dd.classList.toggle('show');
+  if (dd.classList.contains('show') && calEvents.length === 0) {
+    loadCalEvents();
+  } else if (dd.classList.contains('show')) {
+    renderMiniCal();
+  }
+}
+
+function calChangeMonth(dir) {
+  calDate.setMonth(calDate.getMonth() + dir);
+  renderMiniCal();
+}
+
+function calFmt(date) {
+  return date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
+}
+
+function renderMiniCal() {
+  var year = calDate.getFullYear();
+  var month = calDate.getMonth();
+  var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = months[month] + ' ' + year;
+  var grid = document.getElementById('cal-mini-grid');
+  grid.innerHTML = '';
+  var firstDay = new Date(year, month, 1).getDay();
+  var daysInMonth = new Date(year, month+1, 0).getDate();
+  var today = calFmt(new Date());
+  for (var i = 0; i < firstDay; i++) { var e = document.createElement('div'); grid.appendChild(e); }
+  for (var day = 1; day <= daysInMonth; day++) {
+    var ds = year + '-' + String(month+1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+    var hasEv = calEvents.some(function(e) { return e.date === ds; });
+    var isToday = ds === today;
+    var isSel = ds === calSelected;
+    var cell = document.createElement('div');
+    cell.setAttribute('data-date', ds);
+    cell.style.cssText = 'text-align:center;padding:5px 2px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:' + (isToday ? '800' : '400') + ';background:' + (isSel ? '#1A365D' : isToday ? 'rgba(13,27,62,0.1)' : 'transparent') + ';color:' + (isSel ? 'white' : isToday ? '#1A365D' : 'var(--text-primary)') + ';position:relative;';
+    cell.textContent = day;
+    if (hasEv) {
+      var dot = document.createElement('span');
+      dot.style.cssText = 'position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#C5A059;display:block;';
+      cell.appendChild(dot);
+    }
+    cell.addEventListener('click', (function(d) {
+      return function() {
+        calSelected = d;
+        renderMiniCal();
+        showCalEvents(d);
+      };
+    })(ds));
+    grid.appendChild(cell);
+  }
+}
+
+function showCalEvents(dateStr) {
+  var dayEvents = calEvents.filter(function(e) { return e.date === dateStr; });
+  var list = document.getElementById('cal-events-list');
+  var parts = dateStr.split('-');
+  var d = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var dnames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var header = '<div style="font-size:0.72rem;font-weight:700;color:var(--navy);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);">' + dnames[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + '</div>';
+  if (dayEvents.length === 0) {
+    list.innerHTML = header + '<div style="font-size:0.75rem;color:var(--text-muted);text-align:center;padding:6px 0;">No events</div>';
+    return;
+  }
+  list.innerHTML = header + dayEvents.map(function(ev) {
+    return '<a href="' + ev.url + '" style="text-decoration:none;display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">' +
+      '<span style="width:8px;height:8px;border-radius:50%;background:' + ev.color + ';flex-shrink:0;display:inline-block;"></span>' +
+      '<span style="font-size:0.78rem;color:var(--text-primary);flex:1;">' + ev.title + '</span>' +
+      '<i class="fas fa-arrow-right" style="font-size:0.62rem;color:var(--text-muted);"></i>' +
+      '</a>';
+  }).join('');
+}
+
+async function loadCalEvents() {
+  try {
+    var res = await fetch('/calendar/events/');
+    if (res.ok) {
+      calEvents = await res.json();
+      calSelected = calFmt(new Date());
+      renderMiniCal();
+      showCalEvents(calSelected);
+    } else {
+      renderMiniCal();
+    }
+  } catch(e) { renderMiniCal(); }
+}
+</script>
+
+<!-- Session Idle Timeout Warning -->
+<div id="idle-warning-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; border-radius:8px; padding:24px; max-width:360px; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,0.3);">
+    <h5 style="margin-bottom:12px;">Session Expiring Soon</h5>
+    <p id="idle-warning-text" style="margin-bottom:16px; color:#555;">You'll be logged out in <span id="idle-countdown">2:00</span> due to inactivity.</p>
+    <button id="idle-stay-btn" style="background:#0D2B55; color:#fff; border:none; padding:8px 20px; border-radius:6px; cursor:pointer;">Stay Logged In</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const IDLE_TIMEOUT_MS = 25 * 60 * 1000;     // 25 minutes total
+  const WARNING_BEFORE_MS = 2 * 60 * 1000;    // show warning 2 minutes before
+
+  let idleTimer, warningTimer, countdownInterval;
+  let countdownSeconds = WARNING_BEFORE_MS / 1000;
+
+  const modal = document.getElementById('idle-warning-modal');
+  const countdownEl = document.getElementById('idle-countdown');
+  const stayBtn = document.getElementById('idle-stay-btn');
+
+  function showWarning() {
+    countdownSeconds = WARNING_BEFORE_MS / 1000;
+    modal.style.display = 'flex';
+    countdownInterval = setInterval(function() {
+      countdownSeconds--;
+      const m = Math.floor(countdownSeconds / 60);
+      const s = countdownSeconds % 60;
+      countdownEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+      if (countdownSeconds <= 0) {
+        clearInterval(countdownInterval);
+        window.location.href = '/accounts/login/?timeout=1';
+      }
+    }, 1000);
+  }
+
+  function resetTimers() {
+    clearTimeout(idleTimer);
+    clearTimeout(warningTimer);
+    clearInterval(countdownInterval);
+    modal.style.display = 'none';
+
+    warningTimer = setTimeout(showWarning, IDLE_TIMEOUT_MS - WARNING_BEFORE_MS);
+    idleTimer = setTimeout(function() {
+      window.location.href = '/accounts/login/?timeout=1';
+    }, IDLE_TIMEOUT_MS);
+  }
+
+  stayBtn.addEventListener('click', function() {
+    fetch(window.location.pathname, { credentials: 'same-origin' }).then(function() {
+      resetTimers();
+    });
+  });
+
+  ['click', 'keydown', 'scroll', 'mousemove'].forEach(function(evt) {
+    document.addEventListener(evt, function() {
+      if (modal.style.display !== 'flex') {
+        resetTimers();
+      }
+    }, { passive: true });
+  });
+
+  resetTimers();
+})();
+</script>
+</body>
+</html><script>
+function toggleDocsDropdown(e) {
+  e.preventDefault();
+  var dropdown = document.getElementById('docs-dropdown');
+  var chevron = document.getElementById('docs-chevron');
+  if (dropdown.style.display === 'none') {
+    dropdown.style.display = 'block';
+    chevron.style.transform = 'rotate(180deg)';
+  } else {
+    dropdown.style.display = 'none';
+    chevron.style.transform = 'rotate(0deg)';
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  var dropdown = document.getElementById('docs-dropdown');
+  var chevron = document.getElementById('docs-chevron');
+  if (dropdown && dropdown.style.display === 'block') {
+    chevron.style.transform = 'rotate(180deg)';
+  }
+});
+</script>
+<!-- Document Preview Modal -->
+<div id="doc-preview-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:var(--card-bg);border-radius:16px;padding:20px;width:90%;max-width:900px;height:85vh;margin:20px;display:flex;flex-direction:column;">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="fw-bold mb-0" style="color:var(--text-primary);">Document Preview</h6>
+      <button type="button" onclick="closeDocPreview()" class="btn btn-sm btn-outline-secondary"><i class="fas fa-times"></i> Close</button>
+    </div>
+    <iframe id="doc-preview-frame" src="" style="flex-grow:1;width:100%;border:1px solid var(--border);border-radius:8px;"></iframe>
+  </div>
+</div>
+<script>
+function openDocPreview(url) {
+  document.getElementById('doc-preview-frame').src = url;
+  document.getElementById('doc-preview-modal').style.display = 'flex';
+}
+function closeDocPreview() {
+  document.getElementById('doc-preview-modal').style.display = 'none';
+  document.getElementById('doc-preview-frame').src = '';
+}
+</script>

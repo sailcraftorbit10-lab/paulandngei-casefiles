@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block page_title %}{% if client %}Edit Client{% else %}New Client{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <a href="/clients/" style="color:var(--text-secondary);text-decoration:none;"><i class="fas fa-arrow-left"></i></a>
+      <div>
+        <h5 class="fw-bold mb-0">{% if client %}Edit Client{% else %}New Client{% endif %}</h5>
+        <p class="text-muted small mb-0">Fill in the client details below</p>
+      </div>
+    </div>
+    <div class="card p-4">
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">First Name <span class="text-danger">*</span></label>
+            <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+            <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <input type="email" name="email" value="{{ form.email.value|default:'' }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" value="{{ form.phone.value|default:'' }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">ID Number</label>
+            <input type="text" name="id_number" value="{{ form.id_number.value|default:'' }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Status</label>
+            <select name="is_active" class="form-select">
+              <option value="True" {% if form.is_active.value %}selected{% endif %}>Active</option>
+              <option value="False" {% if not form.is_active.value %}selected{% endif %}>Inactive</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Address</label>
+            <textarea name="address" rows="2" class="form-control">{{ form.address.value|default:'' }}</textarea>
+          </div>
+        </div>
+        {% if form.errors %}
+        <div class="alert alert-danger mt-3">
+          {% for field, errors in form.errors.items %}
+          {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div class="d-flex gap-2 justify-content-end mt-4">
+          <a href="/clients/" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="fas fa-save me-2"></i>Save Client
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

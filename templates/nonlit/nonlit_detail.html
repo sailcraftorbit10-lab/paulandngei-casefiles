@@ -1,0 +1,513 @@
+﻿{% extends "base.html" %}
+{% block page_title %}{{ item.project_title|default:"Non-Litigation Project" }}<script>
+function printNonlit() {
+  var activeTab = document.querySelector('.tab-pane.show.active');
+  var printContent = activeTab ? activeTab.innerHTML : '';
+  var itemHeader = '<h1>{% if item.file_number %}{{ item.file_number }} - {% endif %}{{ item.project_title|default:item.task_brief|escapejs }}</h1>';
+  printContent = itemHeader + printContent;
+  var win = window.open('', '_blank');
+  win.document.write('<html><head><title>Non-Litigation Project</title>');
+  win.document.write('<style>');
+  win.document.write('body { font-family: Arial, sans-serif; color: #374151; padding: 30px; }');
+  win.document.write('h1 { font-size: 1.4rem; color: #1B2A4A; margin-bottom: 4px; }');
+  win.document.write('.print-date { font-size: 0.75rem; color: #9CA3AF; text-align: right; }');
+  win.document.write('@media print { body { padding: 15px; } }');
+  win.document.write('</style></head><body>');
+  win.document.write('<div class=\"print-date\">Printed: ' + new Date().toLocaleDateString('en-KE', {day:"numeric",month:"long",year:"numeric"}) + '</div>');
+  win.document.write(printContent);
+  win.document.write('</body></html>');
+  win.document.close();
+  win.print();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  var printBtn = document.getElementById('print-btn-nonlit');
+  if (printBtn) {
+    document.querySelectorAll('a[data-bs-toggle="tab"]').forEach(function(tabLink) {
+      tabLink.addEventListener('shown.bs.tab', function(e) {
+        if (e.target.getAttribute('href') === '#access') {
+          printBtn.style.display = 'none';
+        } else {
+          printBtn.style.display = '';
+        }
+      });
+    });
+  }
+});
+
+function toggleNoteForm(id) {
+  var el = document.getElementById(id);
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+function toggleDocForm(id) {
+  var el = document.getElementById(id);
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+</script>
+{% endblock %}
+{% block content %}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="/non-litigation/" style="color:var(--text-secondary);text-decoration:none;"><i class="fas fa-arrow-left"></i></a>
+  <div class="flex-grow-1">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h5 class="fw-bold mb-0" style="color:var(--text-primary);">{{ item.project_title|default:item.task_brief|truncatechars:50 }}</h5>
+      {% if item.status == "open" %}<span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#FFF3CC;color:#7A5200;border:1px solid #FFC000;">Open</span>
+      {% elif item.status == "closed" %}<span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#E8F5D0;color:#3A6B00;border:1px solid #92D050;">Closed</span>
+      {% elif item.status == "execution" %}<span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#EEF4FF;color:#1E40AF;border:1px solid #93C5FD;">Execution</span>{% endif %}
+      {% if item.is_urgent or item.priority == "urgent" %}<span style="font-size:0.72rem;padding:4px 10px;border-radius:99px;background:#FFE0E0;color:#990000;border:1px solid #FF0000;"><i class="fas fa-exclamation-triangle me-1"></i>Urgent</span>{% endif %}
+    </div>
+    <p class="text-muted small mb-0">{% if item.file_number %}{{ item.file_number }} · {% endif %}Non-Litigation Project</p>
+  </div>
+  <button id="print-btn-nonlit" onclick="printNonlit()" class="btn btn-sm" style="background:#F3F4F6;color:#374151;border:1px solid #E8ECF2;">
+    <i class="fas fa-print me-1"></i>Print
+  </button>
+  {% if can_edit %}<a href="/non-litigation/{{ item.pk }}/edit/" class="btn btn-primary btn-sm"><i class="fas fa-edit me-1"></i>Edit</a>{% endif %}
+  {% if can_delete %}<a href="/non-litigation/{{ item.pk }}/delete/" class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;border:none;"><i class="fas fa-trash me-1"></i>Delete</a>{% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" style="border-bottom:2px solid var(--border);">
+      <li class="nav-item">
+        <a class="nav-link active" href="#overview" data-bs-toggle="tab" style="font-size:0.85rem;font-weight:500;color:var(--text-secondary);border:none;padding:10px 16px;">
+          <i class="fas fa-info-circle me-1"></i>Overview
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#progress" data-bs-toggle="tab" style="font-size:0.85rem;font-weight:500;color:var(--text-secondary);border:none;padding:10px 16px;">
+          <i class="fas fa-tasks me-1"></i>Progress Notes
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#documents" data-bs-toggle="tab" style="font-size:0.85rem;font-weight:500;color:var(--text-secondary);border:none;padding:10px 16px;">
+          <i class="fas fa-file-alt me-1"></i>Documents
+          {% if item.documents.count %}<span style="background:var(--navy);color:white;border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ item.documents.count }}</span>{% endif %}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#access" data-bs-toggle="tab" style="font-size:0.85rem;font-weight:500;color:var(--text-secondary);border:none;padding:10px 16px;">
+          <i class="fas fa-users me-1"></i>Access
+          {% if collaborators.count %}<span style="background:var(--navy);color:white;border-radius:99px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">{{ collaborators.count }}</span>{% endif %}
+        </a>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- Overview Tab -->
+      <div class="tab-pane fade show active" id="overview">
+        <div class="card p-4 mb-3">
+          <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Project Information</h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Project Type</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">
+                {% if item.project_type == "other" %}{{ item.project_type_other|default:"-" }}
+                {% elif item.project_type %}{{ item.get_project_type_display }}
+                {% else %}-{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Department</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">{{ item.get_department_display }}</div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Priority</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">{{ item.get_priority_display }}</div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Status</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">{{ item.get_status_display }}</div>
+            </div>
+            <div class="col-12">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Task Brief</div>
+              <div style="font-size:0.875rem;color:var(--text-primary);line-height:1.6;">{{ item.task_brief }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Dates Card -->
+        <div class="card p-4">
+          <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Key Dates</h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Date of Instruction</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">
+                {% if item.date_of_instruction %}{{ item.date_of_instruction|date:"d M Y" }}{% else %}-{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Date of Client Meeting</div>
+              <div style="font-size:0.875rem;font-weight:500;color:var(--text-primary);">
+                {% if item.date_of_client_meeting %}{{ item.date_of_client_meeting|date:"d M Y" }}{% else %}-{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Next Meeting</div>
+              <div style="font-size:0.875rem;font-weight:600;color:#1E40AF;">
+                {% if item.next_meeting %}{{ item.next_meeting|date:"d M Y" }}{% else %}-{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Application / Deadline</div>
+              <div style="font-size:0.875rem;font-weight:600;color:#CC0000;">
+                {% if item.application_deadline %}{{ item.application_deadline|date:"d M Y" }}{% else %}-{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents Tab -->
+      <div class="tab-pane fade" id="documents">
+        <div class="card p-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0" style="color:var(--navy);"><i class="fas fa-file-alt me-2" style="color:var(--gold);"></i>Documents</h6>
+            {% if role == "admin" or role == "partner" or role == "advocate" or role == "secretary" %}
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleDocForm('main-doc-form')">
+              <i class="fas fa-upload me-1"></i>Upload Document
+            </button>
+            {% endif %}
+          </div>
+          <!-- Upload Form - Admin, Partner, Advocate, Secretary only -->
+          {% if role in "admin,partner,advocate,secretary" %}
+          <div id="main-doc-form" style="display:none;background:var(--bg);border-radius:10px;padding:16px;margin-bottom:16px;">
+            <form method="post" action="/non-litigation/{{ item.pk }}/upload-doc/" enctype="multipart/form-data">
+              {% csrf_token %}
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Document Title <span class="text-danger">*</span></label>
+                  <input type="text" name="title" class="form-control" required placeholder="e.g. Sale Agreement, Letter of Demand">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Document Type</label>
+                  <select name="doc_type" class="form-select">
+                    <option value="pleading">Pleading</option>
+                    <option value="evidence">Evidence</option>
+                    <option value="correspondence">Correspondence</option>
+                    <option value="court_order">Court Order</option>
+                    <option value="contract">Contract</option>
+                    <option value="other" selected>Other</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">File <span class="text-danger">*</span></label>
+                  <input type="file" name="file" class="form-control" required>
+                </div>
+              </div>
+              <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-upload me-1"></i>Upload</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleDocForm('main-doc-form')">Cancel</button>
+              </div>
+            </form>
+          </div>
+          {% endif %}
+
+          <!-- Documents List -->
+          {% if item.documents.all %}
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead><tr><th>Title</th><th>Type</th><th>Uploaded By</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody>
+                {% for doc in item.documents.all %}
+                <tr>
+                  <td style="font-size:0.85rem;font-weight:500;">{{ doc.title }}</td>
+                  <td style="font-size:0.82rem;color:var(--text-muted);">{{ doc.get_doc_type_display }}</td>
+                  <td style="font-size:0.82rem;color:var(--text-muted);">{{ doc.uploaded_by.get_full_name|default:doc.uploaded_by.username }}</td>
+                  <td style="font-size:0.82rem;color:var(--text-muted);">{{ doc.uploaded_at|date:"d M Y" }}</td>
+                  <td>
+                    {% if role == "admin" or role == "partner" %}
+                    {% if doc.is_previewable %}<button type="button" onclick="openDocPreview('/documents/{{ doc.pk }}/preview/')" class="btn btn-sm" style="background:#F0FDF4;color:#065F46;border:none;font-size:0.78rem;"><i class="fas fa-eye me-1"></i>Preview</button> {% endif %}<a href="/documents/{{ doc.pk }}/download/" class="btn btn-sm" style="background:#EEF4FF;color:#1E40AF;border:none;font-size:0.78rem;"><i class="fas fa-download me-1"></i>Download</a>
+                    {% if role == "admin" or role == "partner" %}
+                    <form method="post" action="/documents/{{ doc.pk }}/delete/" style="display:inline;" onsubmit="return confirm('Delete this document?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;border:none;font-size:0.78rem;"><i class="fas fa-trash"></i></button>
+                    </form>
+                    {% endif %}
+                    {% elif role == "advocate" or role == "secretary" %}
+                      {% if item.staff_responsible == request.user %}
+                      {% if doc.is_previewable %}<button type="button" onclick="openDocPreview('/documents/{{ doc.pk }}/preview/')" class="btn btn-sm" style="background:#F0FDF4;color:#065F46;border:none;font-size:0.78rem;"><i class="fas fa-eye me-1"></i>Preview</button> {% endif %}<a href="/documents/{{ doc.pk }}/download/" class="btn btn-sm" style="background:#EEF4FF;color:#1E40AF;border:none;font-size:0.78rem;"><i class="fas fa-download me-1"></i>Download</a>
+                    {% if role == "admin" or role == "partner" %}
+                    <form method="post" action="/documents/{{ doc.pk }}/delete/" style="display:inline;" onsubmit="return confirm('Delete this document?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;border:none;font-size:0.78rem;"><i class="fas fa-trash"></i></button>
+                    </form>
+                    {% endif %}
+                      {% else %}
+                      <span style="font-size:0.75rem;color:var(--text-muted);">No access</span>
+                      {% endif %}
+                    {% elif role == "finance" or role == "auditor" %}
+                    <span style="font-size:0.75rem;color:var(--text-muted);"><i class="fas fa-eye me-1"></i>View only</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5" style="color:var(--text-muted);">
+            <i class="fas fa-file-alt fa-3x mb-3 d-block opacity-25"></i>
+            <p class="fw-bold mb-1">No documents yet</p>
+            <p class="small">Upload documents for this project</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Access Tab -->
+      <div class="tab-pane fade" id="access">
+        <div class="card p-4 mb-3">
+          <h6 class="fw-bold mb-3" style="color:var(--navy);">
+            <i class="fas fa-users me-2" style="color:var(--gold);"></i>Case Access
+          </h6>
+
+          {% if role == "admin" or role == "partner" or role == "advocate" %}
+          <!-- Share Form -->
+          <div class="mb-4 p-3" style="background:var(--bg);border-radius:10px;">
+            <h6 style="font-size:0.82rem;font-weight:600;color:var(--text-primary);margin-bottom:12px;">Grant Access</h6>
+            <form method="post" action="/non-litigation/{{ item.pk }}/share/">
+              {% csrf_token %}
+              <div class="d-flex gap-2">
+                <select name="user_id" class="form-select" style="max-width:300px;">
+                  <option value="">-- Select user --</option>
+                  {% for u in shareable_users %}
+                  <option value="{{ u.pk }}">{{ u.get_full_name|default:u.username }} ({{ u.profile.get_role_display }})</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm px-4">
+                  <i class="fas fa-user-plus me-1"></i>Grant Access
+                </button>
+              </div>
+            </form>
+          </div>
+          {% endif %}
+
+          <!-- Current Access -->
+          <h6 style="font-size:0.82rem;font-weight:600;color:var(--text-primary);margin-bottom:12px;">Current Access</h6>
+
+          <!-- Staff Responsible -->
+          {% if item.staff_responsible %}
+          <div class="d-flex align-items-center justify-content-between p-3 mb-2" style="background:var(--bg);border-radius:10px;border-left:3px solid var(--navy);">
+            <div class="d-flex align-items-center gap-3">
+              <div style="width:36px;height:36px;background:var(--navy);border-radius:9px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.8rem;">
+                {{ item.staff_responsible.first_name|slice:":1"|upper }}
+              </div>
+              <div>
+                <div style="font-size:0.85rem;font-weight:600;color:var(--text-primary);">{{ item.staff_responsible.get_full_name|default:item.staff_responsible.username }}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);">Staff Responsible</div>
+              </div>
+            </div>
+            <span style="font-size:0.72rem;padding:3px 10px;border-radius:99px;background:#E8F5D0;color:#3A6B00;border:1px solid #92D050;">Full Access</span>
+          </div>
+          {% endif %}
+
+          <!-- Collaborators -->
+          {% for collab in collaborators %}
+          <div class="d-flex align-items-center justify-content-between p-3 mb-2" style="background:var(--bg);border-radius:10px;border-left:3px solid var(--gold);">
+            <div class="d-flex align-items-center gap-3">
+              <div style="width:36px;height:36px;background:var(--gold);border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:700;font-size:0.8rem;">
+                {{ collab.user.first_name|slice:":1"|upper }}
+              </div>
+              <div>
+                <div style="font-size:0.85rem;font-weight:600;color:var(--text-primary);">{{ collab.user.get_full_name|default:collab.user.username }}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);">{{ collab.user.profile.get_role_display }} &bull; Added {{ collab.added_at|date:"d M Y" }}</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span style="font-size:0.72rem;padding:3px 10px;border-radius:99px;background:#EEF4FF;color:#1E40AF;border:1px solid #93C5FD;">Shared Access</span>
+              {% if role == "admin" or role == "partner" or role == "advocate" %}
+              <a href="/non-litigation/{{ item.pk }}/remove-collaborator/{{ collab.user.pk }}/"
+                style="background:#FEE2E2;color:#991B1B;border:none;border-radius:8px;padding:4px 10px;font-size:0.75rem;text-decoration:none;">
+                <i class="fas fa-times me-1"></i>Remove
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          {% empty %}
+          {% if not item.staff_responsible %}
+          <div class="text-center py-4" style="color:var(--text-muted);">
+            <i class="fas fa-users fa-2x mb-2 d-block opacity-25"></i>
+            <p class="small">No one has been given access yet</p>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Progress Notes Tab -->
+      <div class="tab-pane fade" id="progress">
+
+        {% for phase_key, phase_label, phase_notes, phase_done, phase_color, phase_bg in phases %}
+        <div class="card p-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <h6 class="fw-bold mb-0" style="color:{{ phase_color }};">
+                <i class="fas fa-layer-group me-2"></i>{{ phase_label }}
+              </h6>
+              {% if phase_done %}
+              <span style="font-size:0.72rem;padding:2px 10px;border-radius:99px;background:#E8F5D0;color:#3A6B00;border:1px solid #92D050;">
+                <i class="fas fa-check-circle me-1"></i>Done
+              </span>
+              {% else %}
+              <span style="font-size:0.72rem;padding:2px 10px;border-radius:99px;background:#FFF3CC;color:#7A5200;border:1px solid #FFC000;">
+                <i class="fas fa-clock me-1"></i>Pending
+              </span>
+              {% endif %}
+            </div>
+            <form method="post" action="/non-litigation/{{ item.pk }}/mark-done/">
+              {% csrf_token %}
+              <input type="hidden" name="phase" value="{{ phase_key }}">
+              <input type="hidden" name="done" value="{% if phase_done %}false{% else %}true{% endif %}">
+              <button type="submit" class="btn btn-sm" style="{% if phase_done %}background:#FEE2E2;color:#991B1B;{% else %}background:#E8F5D0;color:#3A6B00;{% endif %}border:none;border-radius:8px;font-size:0.78rem;">
+                {% if phase_done %}<i class="fas fa-times me-1"></i>Unmark{% else %}<i class="fas fa-check me-1"></i>Mark Done{% endif %}
+              </button>
+            </form>
+          </div>
+
+          <!-- Notes -->
+          {% if phase_notes %}
+          <div class="mb-3">
+            {% for note in phase_notes.splitlines %}
+            {% if note.strip %}
+            <div style="background:{{ phase_bg }};border-radius:8px;padding:12px 14px;border-left:3px solid {{ phase_color }};margin-bottom:8px;">
+              {% if '[' in note and ']' in note %}
+              <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:4px;">{{ note|slice:":19" }}</div>
+              <div style="font-size:0.875rem;color:var(--text-primary);line-height:1.6;">{{ note|slice:"22:" }}</div>
+              {% else %}
+              <div style="font-size:0.875rem;color:var(--text-primary);line-height:1.6;">{{ note }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% else %}
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;font-style:italic;">No notes yet for this phase.</div>
+          {% endif %}
+
+          <!-- Add Note Form -->
+          <div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleNoteForm('form_{{ phase_key }}')" style="font-size:0.78rem;">
+              <i class="fas fa-plus me-1"></i>Add Note
+            </button>
+            <div id="form_{{ phase_key }}" style="display:none;margin-top:12px;">
+              <form method="post" action="/non-litigation/{{ item.pk }}/add-note/" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="phase" value="{{ phase_key }}">
+                <textarea name="note" class="form-control mb-2" rows="3" placeholder="Add a progress note..." required></textarea>
+                <div class="mb-2">
+                  <label class="form-label" style="font-size:0.78rem;">Project Status <span class="text-danger">*</span></label>
+                  <select name="quick_status" class="form-select form-select-sm" required>
+                    <option value="open" {% if item.status == "open" %}selected{% endif %}>Open</option>
+                    <option value="closed" {% if item.status == "closed" %}selected{% endif %}>Closed</option>
+                    <option value="execution" {% if item.status == "execution" %}selected{% endif %}>Execution</option>
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label" style="font-size:0.78rem;">Next Action <span class="text-muted">(what needs to happen next - required if setting a deadline)</span></label>
+                  <input type="text" name="next_action" class="form-control form-control-sm" placeholder="e.g. Follow up with client on payment">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label" style="font-size:0.78rem;">Deadline <span class="text-muted">(optional - creates a pending task)</span></label>
+                  <input type="date" name="note_deadline" class="form-control form-control-sm">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label" style="font-size:0.78rem;">Attach Document (optional)</label>
+                  <input type="file" name="file" class="form-control form-control-sm">
+                  <input type="hidden" name="note_reference" value="{{ phase_key }}">
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Save Note</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleNoteForm('form_{{ phase_key }}')">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Right Column -->
+  <div class="col-lg-4">
+    <!-- Client -->
+    <div class="card p-4 mb-3">
+      <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Client</h6>
+      {% if item.client %}
+      <div class="d-flex align-items-center gap-3">
+        <div style="width:40px;height:40px;background:var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:700;">
+          {{ item.client.first_name|slice:":1" }}
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;color:var(--text-primary);">{{ item.client.get_full_name }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">{{ item.client.phone }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">{{ item.client.email }}</div>
+        </div>
+      </div>
+      <a href="/clients/{{ item.client.pk }}/" class="btn btn-sm btn-outline-secondary w-100 mt-3" style="font-size:0.78rem;">View Client Profile</a>
+      {% else %}
+      <p class="text-muted small mb-2">No client linked</p>
+      <a href="/non-litigation/{{ item.pk }}/edit/" class="btn btn-sm btn-outline-secondary" style="font-size:0.78rem;">Add Client</a>
+      {% endif %}
+    </div>
+
+    <!-- Staff -->
+    <div class="card p-4 mb-3">
+      <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Staff Responsible</h6>
+      {% if item.staff_responsible %}
+      <div class="d-flex align-items-center gap-3">
+        <div style="width:40px;height:40px;background:var(--navy);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;">
+          {{ item.staff_responsible.first_name|slice:":1"|default:item.staff_responsible.username|slice:":1"|upper }}
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;color:var(--text-primary);">{{ item.staff_responsible.get_full_name|default:item.staff_responsible.username }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">{{ item.staff_responsible.email }}</div>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No staff assigned</p>
+      {% endif %}
+    </div>
+
+    <!-- Key Dates Summary -->
+    <div class="card p-4 mb-3">
+      <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Key Dates</h6>
+      <div class="mb-2">
+        <div style="font-size:0.72rem;color:var(--text-muted);">Date of Instruction</div>
+        <div style="font-size:0.82rem;font-weight:500;color:var(--text-primary);">{% if item.date_of_instruction %}{{ item.date_of_instruction|date:"d M Y" }}{% else %}-{% endif %}</div>
+      </div>
+      <div class="mb-2">
+        <div style="font-size:0.72rem;color:var(--text-muted);">Client Meeting</div>
+        <div style="font-size:0.82rem;font-weight:500;color:var(--text-primary);">{% if item.date_of_client_meeting %}{{ item.date_of_client_meeting|date:"d M Y" }}{% else %}-{% endif %}</div>
+      </div>
+      <div class="mb-2">
+        <div style="font-size:0.72rem;color:var(--text-muted);">Next Meeting</div>
+        <div style="font-size:0.82rem;font-weight:600;color:#1E40AF;">{% if item.next_meeting %}{{ item.next_meeting|date:"d M Y" }}{% else %}-{% endif %}</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;color:var(--text-muted);">Application / Deadline</div>
+        <div style="font-size:0.82rem;font-weight:600;color:#CC0000;">{% if item.application_deadline %}{{ item.application_deadline|date:"d M Y" }}{% else %}-{% endif %}</div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="card p-4">
+      <h6 class="fw-bold mb-3" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Timeline</h6>
+      <div class="mb-2">
+        <div style="font-size:0.72rem;color:var(--text-muted);">Created</div>
+        <div style="font-size:0.82rem;color:var(--text-primary);font-weight:500;">{{ item.created_at|date:"d M Y, H:i" }}</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;color:var(--text-muted);">Last Updated</div>
+        <div style="font-size:0.82rem;color:var(--text-primary);font-weight:500;">{{ item.updated_at|date:"d M Y, H:i" }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

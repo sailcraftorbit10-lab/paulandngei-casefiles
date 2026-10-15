@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<style>
+.stat-card-new{background:var(--card-bg);border-radius:16px;padding:24px;border:1px solid var(--border);transition:all 0.3s ease;}
+.stat-card-new:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);}
+.icon-box{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+.chart-card{background:var(--card-bg);border-radius:16px;padding:24px;border:1px solid var(--border);height:100%;}
+.welcome-banner{background:linear-gradient(135deg,#1A365D 0%,#2a4a7f 50%,#1A365D 100%);border-radius:20px;padding:28px 32px;color:white;margin-bottom:28px;position:relative;overflow:hidden;}
+.progress-slim{height:6px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:8px;}
+.progress-slim-fill{height:100%;border-radius:99px;}
+.quick-action{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;text-decoration:none;color:var(--text-primary);transition:all 0.2s;display:block;}
+.quick-action:hover{background:var(--navy);color:white;border-color:var(--navy);transform:translateY(-2px);}
+.slabel{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:600;margin-bottom:12px;}
+</style>
+
+<div class="welcome-banner">
+  <div class="row align-items-center">
+    <div class="col-md-8">
+      <div style="color:rgba(255,255,255,0.7);font-size:0.8rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;"><i class="fas fa-circle me-1" style="font-size:0.5rem;"></i> Live System</div>
+      <h4 class="fw-bold mb-1" style="font-size:1.6rem;">Welcome back, {% with name=request.user.get_full_name %}{% if name %}{{ name }}{% else %}{{ request.user.username }}{% endif %}{% endwith %}</h4>
+      <p style="color:rgba(255,255,255,0.6);margin:0;font-size:0.9rem;">Paul and Ngei Advocates | Case Management System</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+      <div style="color:rgba(255,255,255,0.4);font-size:0.75rem;margin-bottom:4px;">Today</div>
+      <div style="color:white;font-size:1.1rem;font-weight:600;" id="live-date"></div>
+      <div style="color:#C5A059;font-size:1.5rem;font-weight:700;" id="live-time"></div>
+    </div>
+  </div>
+</div>
+
+<p class="slabel">Project Overview</p>
+<div class="row g-3 mb-4">
+  <div class="col-xl col-md-4 col-6">
+    <div class="stat-card-new">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="icon-box" style="background:#EEF4FF;"><i class="fas fa-folder" style="color:#1B2A4A;"></i></div>
+        <span style="font-size:0.75rem;color:var(--text-muted);">All</span>
+      </div>
+      <div style="font-size:2rem;font-weight:800;color:var(--text-primary);line-height:1;">{{ total_projects }}</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Total Projects</div>
+      <div class="progress-slim"><div class="progress-slim-fill" style="width:100%;background:#1B2A4A;"></div></div>
+    </div>
+  </div>
+  <div class="col-xl col-md-4 col-6">
+    <div class="stat-card-new">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="icon-box" style="background:#FFF3CC;"><i class="fas fa-folder-open" style="color:#7A5200;"></i></div>
+        <span style="font-size:0.75rem;color:#7A5200;background:#FFF3CC;padding:2px 8px;border-radius:99px;">Active</span>
+      </div>
+      <div style="font-size:2rem;font-weight:800;color:#7A5200;line-height:1;">{{ open_projects }}</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Open Projects</div>
+      <div class="progress-slim"><div class="progress-slim-fill" style="width:{% if total_projects %}{% widthratio open_projects total_projects 100 %}{% else %}0{% endif %}%;background:#FFC000;"></div></div>
+    </div>
+  </div>
+  <div class="col-xl col-md-4 col-6">
+    <div class="stat-card-new">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="icon-box" style="background:#E8F5D0;"><i class="fas fa-check-circle" style="color:#3A6B00;"></i></div>
+        <span style="font-size:0.75rem;color:#3A6B00;background:#E8F5D0;padding:2px 8px;border-radius:99px;">Done</span>
+      </div>
+      <div style="font-size:2rem;font-weight:800;color:#3A6B00;line-height:1;">{{ closed_projects }}</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Closed Projects</div>
+      <div class="progress-slim"><div class="progress-slim-fill" style="width:{% if total_projects %}{% widthratio closed_projects total_projects 100 %}{% else %}0{% endif %}%;background:#92D050;"></div></div>
+    </div>
+  </div>
+  <div class="col-xl col-md-4 col-6">
+    <div class="stat-card-new">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="icon-box" style="background:#EEF4FF;"><i class="fas fa-gavel" style="color:#1E40AF;"></i></div>
+        <span style="font-size:0.75rem;color:#1E40AF;background:#EEF4FF;padding:2px 8px;border-radius:99px;">Exec</span>
+      </div>
+      <div style="font-size:2rem;font-weight:800;color:#1E40AF;line-height:1;">{{ execution_projects }}</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Execution Projects</div>
+      <div class="progress-slim"><div class="progress-slim-fill" style="width:{% if total_projects %}{% widthratio execution_projects total_projects 100 %}{% else %}0{% endif %}%;background:#1E40AF;"></div></div>
+    </div>
+  </div>
+  {% if total_clients is not None %}
+  <div class="col-xl col-md-4 col-6">
+    <div class="stat-card-new">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="icon-box" style="background:#FEF9EE;"><i class="fas fa-users" style="color:#1A365D;"></i></div>
+        <span style="font-size:0.75rem;color:#1A365D;background:#FEF9EE;padding:2px 8px;border-radius:99px;">Total</span>
+      </div>
+      <div style="font-size:2rem;font-weight:800;color:#1A365D;line-height:1;">{{ total_clients }}</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Clients</div>
+      <div class="progress-slim"><div class="progress-slim-fill" style="width:100%;background:#1A365D;"></div></div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<p class="slabel">Quick Actions</p>
+<div class="row g-3 mb-4">
+  {% if role == "admin" or role == "partner" or role == "advocate" %}
+  <div class="col-6 col-md-3">
+    <a href="/cases/create/" class="quick-action">
+      <i class="fas fa-plus-circle fa-lg mb-2" style="color:#1A365D;display:block;"></i>
+      <div style="font-size:0.82rem;font-weight:600;">New Case</div>
+    </a>
+  </div>
+  {% endif %}
+  <div class="col-6 col-md-3">
+    <a href="/cases/" class="quick-action">
+      <i class="fas fa-folder-open fa-lg mb-2" style="color:#1A365D;display:block;"></i>
+      <div style="font-size:0.82rem;font-weight:600;">All Cases</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="/clients/" class="quick-action">
+      <i class="fas fa-users fa-lg mb-2" style="color:#1A365D;display:block;"></i>
+      <div style="font-size:0.82rem;font-weight:600;">Clients</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="/calendar/" class="quick-action">
+      <i class="fas fa-calendar-alt fa-lg mb-2" style="color:#1A365D;display:block;"></i>
+      <div style="font-size:0.82rem;font-weight:600;">Calendar</div>
+    </a>
+  </div>
+</div>
+
+<p class="slabel">Analytics</p>
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="chart-card">
+      <div class="slabel mb-1">Case Status</div>
+      <h6 class="fw-bold mb-3" style="color:var(--text-primary);">Open / Closed / Execution</h6>
+      <div style="position:relative;height:200px;">
+        <canvas id="statusChart" style="max-height:200px;"></canvas>
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
+          <div style="font-size:1.6rem;font-weight:800;color:var(--text-primary);">{{ total_cases }}</div>
+          <div style="font-size:0.7rem;color:var(--text-muted);">Cases</div>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex align-items-center gap-2"><span style="width:8px;height:8px;border-radius:50%;background:#FFC000;display:inline-block;"></span><span style="font-size:0.82rem;">Open</span></div>
+          <span style="font-size:0.82rem;font-weight:700;">{{ open_cases }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex align-items-center gap-2"><span style="width:8px;height:8px;border-radius:50%;background:#92D050;display:inline-block;"></span><span style="font-size:0.82rem;">Closed</span></div>
+          <span style="font-size:0.82rem;font-weight:700;">{{ closed_cases }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2"><span style="width:8px;height:8px;border-radius:50%;background:#1E40AF;display:inline-block;"></span><span style="font-size:0.82rem;">Execution</span></div>
+          <span style="font-size:0.82rem;font-weight:700;">{{ pending_cases }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="chart-card">
+      <div class="slabel mb-1">Execution</div>
+      <h6 class="fw-bold mb-3" style="color:var(--text-primary);">Collected vs Uncollected</h6>
+      <div style="position:relative;height:200px;">
+        <canvas id="executionChart" style="max-height:200px;"></canvas>
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
+          <div style="font-size:0.62rem;color:var(--text-muted);">Decretal</div>
+          <div style="font-size:0.85rem;font-weight:800;color:var(--text-primary);">{{ total_decretal|floatformat:0 }}</div>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex align-items-center gap-2"><span style="width:8px;height:8px;border-radius:50%;background:#92D050;display:inline-block;"></span><span style="font-size:0.82rem;">Collected</span></div>
+          <span style="font-size:0.82rem;font-weight:700;color:#3A6B00;">KES {{ total_paid|floatformat:0 }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex align-items-center gap-2"><span style="width:8px;height:8px;border-radius:50%;background:#FF0000;display:inline-block;"></span><span style="font-size:0.82rem;">Uncollected</span></div>
+          <span style="font-size:0.82rem;font-weight:700;color:#990000;">KES {{ total_uncollected|floatformat:0 }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2"><span style="width:8px;height:8px;border-radius:50%;background:#93C5FD;display:inline-block;"></span><span style="font-size:0.82rem;">Exec Costs</span></div>
+          <span style="font-size:0.82rem;font-weight:700;color:#1E40AF;">KES {{ total_execution_costs|floatformat:0 }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="chart-card">
+      <div class="slabel mb-1">Practice Areas</div>
+      <h6 class="fw-bold mb-3" style="color:var(--text-primary);">Cases by Category</h6>
+      <div style="position:relative;height:250px;">
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="chart-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0" style="color:var(--text-primary);">Recent Cases</h6>
+        <a href="/cases/" class="btn btn-sm" style="background:#1A365D;color:white;border-radius:8px;font-size:0.8rem;padding:6px 14px;">View All</a>
+      </div>
+      <table class="table mb-0">
+        <thead><tr><th>Case</th><th>Title</th><th>Category</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for case in recent_cases %}
+          <tr style="cursor:pointer;" onclick="window.location='/cases/{{ case.pk }}/'">
+            <td><span style="font-weight:700;color:#1B2A4A;font-size:0.85rem;">{{ case.case_number }}</span></td>
+            <td style="font-size:0.85rem;">{{ case.title|truncatechars:22 }}</td>
+            <td style="font-size:0.82rem;color:var(--text-muted);">{{ case.get_category_display }}</td>
+            <td>
+              {% if case.status == "open" %}<span style="font-size:0.72rem;padding:3px 10px;border-radius:99px;background:#FFF3CC;color:#7A5200;border:1px solid #FFC000;">Open</span>
+              {% elif case.status == "closed" %}<span style="font-size:0.72rem;padding:3px 10px;border-radius:99px;background:#E8F5D0;color:#3A6B00;border:1px solid #92D050;">Closed</span>
+              {% elif case.status == "execution" %}<span style="font-size:0.72rem;padding:3px 10px;border-radius:99px;background:#EEF4FF;color:#1E40AF;border:1px solid #93C5FD;">Execution</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center py-4" style="color:var(--text-muted);">No cases yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="chart-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0" style="color:var(--text-primary);">Matters in the Coming Week</h6>
+        <div style="background:#FEE2E2;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <i class="fas fa-calendar-alt" style="color:#991B1B;font-size:0.9rem;"></i>
+        </div>
+      </div>
+      <p class="small mb-3" style="color:var(--text-muted);">{{ week_start|date:"d M" }} - {{ week_end|date:"d M Y" }}</p>
+      {% for matter in week_matters %}
+      <div class="d-flex align-items-center justify-content-between p-2 mb-2" style="background:var(--bg);border-radius:8px;{% if matter.is_past %}opacity:0.45;{% endif %}">
+        <div>
+          <a href="{{ matter.url }}" style="color:{% if matter.is_past %}var(--text-muted){% else %}#1B2A4A{% endif %};text-decoration:{% if matter.is_past %}line-through{% else %}none{% endif %};font-weight:600;font-size:0.82rem;">{{ matter.label }}</a>
+          <div style="font-size:0.72rem;color:var(--text-muted);">{{ matter.subtitle|truncatechars:20 }}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.78rem;font-weight:700;color:{% if matter.is_past %}var(--text-muted){% else %}#EF4444{% endif %};">{{ matter.date|date:"d M" }}</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">{{ matter.date|date:"D" }}</div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="text-center py-4" style="color:var(--text-muted);">
+        <i class="fas fa-calendar-check fa-2x mb-2 d-block opacity-25"></i>
+        <p class="small mb-0">No matters this week</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Clock
+function updateClock(){
+  var now = new Date();
+  var de = document.getElementById('live-date');
+  var te = document.getElementById('live-time');
+  if(de) de.textContent = now.toLocaleDateString('en-KE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  if(te) te.textContent = now.toLocaleTimeString('en-KE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// Wait for DOM and Chart.js to load
+window.addEventListener('load', function() {
+
+  // Status Chart
+  var statusCtx = document.getElementById('statusChart');
+  if (statusCtx) {
+    var oc = {{ open_cases|default:0 }};
+    var cc = {{ closed_cases|default:0 }};
+    var ec = {{ pending_cases|default:0 }};
+    new Chart(statusCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Open', 'Closed', 'Execution'],
+        datasets: [{
+          data: (oc === 0 && cc === 0 && ec === 0) ? [1, 1, 1] : [oc, cc, ec],
+          backgroundColor: (oc === 0 && cc === 0 && ec === 0) ? ['#E8ECF2', '#E8ECF2', '#E8ECF2'] : ['#FFC000', '#92D050', '#1E40AF'],
+          borderWidth: 3,
+          borderColor: '#ffffff',
+          hoverOffset: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  // Execution Chart
+  var execCtx = document.getElementById('executionChart');
+  if (execCtx) {
+    var ep = {{ total_paid|default:0 }};
+    var eu = {{ total_uncollected|default:0 }};
+    new Chart(execCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Collected', 'Uncollected'],
+        datasets: [{
+          data: (ep === 0 && eu === 0) ? [1, 1] : [ep, eu],
+          backgroundColor: (ep === 0 && eu === 0) ? ['#E8ECF2', '#E8ECF2'] : ['#92D050', '#FF0000'],
+          borderWidth: 3,
+          borderColor: '#ffffff',
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  // Category Chart
+  var catCtx = document.getElementById('categoryChart');
+  if (catCtx) {
+    new Chart(catCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Civil', 'Criminal', 'Succession', 'Commercial', 'Land', 'Family', 'Employment', 'Constitutional'],
+        datasets: [{
+          label: 'Cases',
+          data: [
+            parseInt("{{ civil_cases }}") || 0,
+            parseInt("{{ criminal_cases }}") || 0,
+            parseInt("{{ succession_cases }}") || 0,
+            parseInt("{{ commercial_cases }}") || 0,
+            parseInt("{{ land_cases }}") || 0,
+            parseInt("{{ family_cases }}") || 0,
+            parseInt("{{ employment_cases }}") || 0,
+            parseInt("{{ constitutional_cases }}") || 0
+          ],
+          backgroundColor: ['#1A365D', '#4A6082', '#065F46', '#C5A059', '#92400E', '#991B1B', '#6B7280', '#1B2A4A'],
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1, color: '#6B7280' }, grid: { color: '#F3F4F6' } },
+          x: { ticks: { color: '#6B7280', font: { size: 9 } }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+});
+</script>
+{% endblock %}

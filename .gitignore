@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+
+# Environment variables
+.env
+
+# Database
+db.sqlite3
+
+# Media files
+media/
+
+# Static collected
+staticfiles/
+
+# VS Code
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+.billing_state.json
+.billing_state.json.tmp
+.billing_token
+.billing_log.txt
+.billing_api_allow
