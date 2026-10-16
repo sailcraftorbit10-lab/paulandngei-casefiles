@@ -110,6 +110,8 @@ LOGOUT_REDIRECT_URL = '/accounts/login/'
 # CSRF and Security for Production
 CSRF_TRUSTED_ORIGINS = [
     "https://paulngei.sailcraftorbit.co.ke",
+    "https://paulngeiadvocates.co.ke",
+    "https://www.paulngeiadvocates.co.ke",
 ]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True
