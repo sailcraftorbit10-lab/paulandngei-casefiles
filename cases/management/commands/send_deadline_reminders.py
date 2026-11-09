@@ -25,12 +25,17 @@ class Command(BaseCommand):
         if not already_notified:
             Notification.objects.create(user=user, message=message, link=link)
 
+    def already_sent(self, user, message):
+        """True when this person was already sent exactly this reminder. The in-app notice is written right after each successful send."""
+        return Notification.objects.filter(user=user, message=message).exists()
+
     def handle(self, *args, **options):
         today = date.today()
         three_days = today + timedelta(days=3)
         one_day = today + timedelta(days=1)
 
         sent_count = 0
+        skipped = 0
         notified_cases = set()
 
         for target_date, label in [(three_days, "3 days"), (one_day, "1 day")]:
@@ -56,6 +61,11 @@ class Command(BaseCommand):
                     f"- Paul and Ngei CaseFiles"
                 )
                 notif_msg = f"Reminder: {case.case_number} - upcoming activity in {label} ({case.upcoming_activity_date})"
+                if self.already_sent(case.advocate, notif_msg):
+                    skipped += 1
+                    notified_cases.add((case.id, target_date))
+                    self.stdout.write(f"Skipped (already sent earlier): {notif_msg}")
+                    continue
                 try:
                     send_mail(subject, body, None, _recipients(case.advocate.email), fail_silently=False)
                     sent_count += 1
@@ -84,6 +94,10 @@ class Command(BaseCommand):
                     f"- Paul and Ngei CaseFiles"
                 )
                 notif_msg = f"Reminder: {matter.project_title} - deadline in {label} ({matter.application_deadline})"
+                if self.already_sent(matter.staff_responsible, notif_msg):
+                    skipped += 1
+                    self.stdout.write(f"Skipped (already sent earlier): {notif_msg}")
+                    continue
                 try:
                     send_mail(subject, body, None, _recipients(matter.staff_responsible.email), fail_silently=False)
                     sent_count += 1
@@ -127,6 +141,11 @@ class Command(BaseCommand):
                     f"- Paul and Ngei CaseFiles"
                 )
                 notif_msg = f"Reminder: {case.case_number} - action due in {label} ({activity.deadline})"
+                if self.already_sent(case.advocate, notif_msg):
+                    skipped += 1
+                    notified_cases.add((case.id, target_date))
+                    self.stdout.write(f"Skipped (already sent earlier): {notif_msg}")
+                    continue
                 try:
                     send_mail(subject, body, None, _recipients(case.advocate.email), fail_silently=False)
                     sent_count += 1
@@ -136,4 +155,6 @@ class Command(BaseCommand):
                 except Exception as e:
                     self.stdout.write(self.style.ERROR(f"Failed (activity): {case.case_number} -> {e}"))
 
+        if skipped:
+            self.stdout.write(f"\nSkipped, already sent earlier: {skipped}")
         self.stdout.write(self.style.SUCCESS(f"\nDone. Total emails sent: {sent_count}"))
